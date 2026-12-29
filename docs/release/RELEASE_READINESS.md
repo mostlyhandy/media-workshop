@@ -19,7 +19,7 @@ bun run verify:mac:standard
 
 The app is in dist/standard/mac-arm64. Check the manifest, expected helper set, absent software decoders, seek results and DVD image extraction. Use the fixture tools on the test host for the same two Electron walkthroughs described below. Point WORKSHOP_TEST_APP at the Standard app. Run `WORKSHOP_TEST_EXTERNAL=1 bun run test src/main/externalMedia.test.ts` with freshly prepared fixture tools to exercise a real external pair.
 
-Standard retains GPL media helpers, MPEG-2, playback and image libraries. Review the exact build and corresponding source, including the adapter patches. Verify platform codec coverage, patent territories, DVD compatibility terms and trademarks independently. Do not sign or distribute this profile through an existing release workflow.
+Standard retains GPL media helpers, MPEG-2, playback and image libraries. Review the exact build and corresponding source, including the adapter patches. Verify platform codec coverage, patent territories, DVD compatibility terms and trademarks independently. The former Extended workflow cannot qualify Standard. Use a separate protected Standard signing workflow with the reviewed helper inventory and [Mac beta checks](MAC_BETA.md). Keep distribution on hold until all applicable gates pass.
 
 ### Extended
 
