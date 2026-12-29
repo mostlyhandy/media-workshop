@@ -5,7 +5,8 @@ import * as tools from '../tools'
 import { Processes } from './process'
 
 it.skipIf(process.platform === 'win32')('reports a denied group cleanup without interrupting exit and close listeners', async () => {
-  const child = new ChildProcess()
+  // No process is launched. Only the exit and close events are exercised.
+  const child = new ChildProcess() as ReturnType<typeof tools.spawnSubtitleTool>
   Object.defineProperties(child, { pid: { value: 12345 }, exitCode: { value: 0 } })
   const denied = Object.assign(new Error('kill EPERM'), { code: 'EPERM' })
   const spawn = vi.spyOn(tools, 'spawnSubtitleTool').mockReturnValue(child)
