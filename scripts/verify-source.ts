@@ -5,6 +5,8 @@ import { once } from 'node:events';
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { openPromise } from 'yauzl';
+import { reviewed } from './mac-notices';
+import { standardSources } from './stage-mac-media';
 
 export function checkInventory(index: string, files: ReadonlyMap<string, string>) {
   const unlisted = new Set(files.keys());
@@ -74,7 +76,18 @@ export async function verifySource(archive: string, commit: string, unsignedDige
     assert.ok(match, 'Review new Git entry type: ' + row);
     expected.set('WorkshopSource/' + match[2], match[1]!);
   }
-  const tracked = expected.size;
+  const { files, contents } = await readSource(archive, expected);
+  for (const name of metadata) assert.ok(contents.get(name), 'Missing source metadata: ' + name);
+  checkInventory(contents.get('SHA256SUMS')!, files);
+  checkMaterials(contents, files, commit, tree, unsignedDigest, version);
+  console.log({ tree, tracked: expected.size, checksums: files.size - 1 });
+  return files;
+}
+
+const upstreamLock = /^recipes\/librsvg\.[a-z]+\.lock$/i;
+
+export async function readSource(archive: string, tracked: ReadonlyMap<string, string>) {
+  const expected = new Map(tracked);
   const files = new Map<string, string>();
   const contents = new Map<string, string>();
   const seen = new Set<string>();
@@ -95,7 +108,7 @@ export async function verifySource(archive: string, commit: string, unsignedDige
       const hash = createHash('sha256');
       const blob = name.startsWith('WorkshopSource/')
         ? createHash('sha1').update('blob ' + entry.uncompressedSize + '\0') : undefined;
-      const chunks: Buffer[] | undefined = metadata.includes(name) || /^recipes\/librsvg\.[a-z]+\.lock$/i.test(name) ? [] : undefined;
+      const chunks: Buffer[] | undefined = metadata.includes(name) || upstreamLock.test(name) ? [] : undefined;
       if (chunks) assert.ok(entry.uncompressedSize <= 4 * 1024 * 1024, name);
       for await (const chunk of await zip.openReadStreamPromise(entry)) {
         hash.update(chunk);
@@ -115,11 +128,7 @@ export async function verifySource(archive: string, commit: string, unsignedDige
     await closed;
   }
   assert.equal(expected.size, 0, 'Missing tracked sources: ' + [...expected.keys()].join(', '));
-  for (const name of metadata) assert.ok(contents.get(name), 'Missing source metadata: ' + name);
-  checkInventory(contents.get('SHA256SUMS')!, files);
-  checkMaterials(contents, files, commit, tree, unsignedDigest, version);
-  console.log({ tree, tracked, checksums: files.size - 1 });
-  return files;
+  return { files, contents };
 }
 
 function checkMaterials(contents: ReadonlyMap<string, string>, files: ReadonlyMap<string, string>,
@@ -135,6 +144,7 @@ function checkMaterials(contents: ReadonlyMap<string, string>, files: ReadonlyMa
   assert.equal(pkg.build.mac.bundleVersion, String(inputs.build));
   const manifest = JSON.parse(contents.get('notices/standard/manifest.json')!);
   assert.equal(manifest.profile, 'standard');
+  assert.deepEqual(manifest.sources, standardSources);
   assert.equal(files.get('notices/standard/manifest.json'), inputs.mediaManifestSHA256);
   const pins: Record<string, [string, string, ...string[]]> = JSON.parse(contents.get('source-pins.json')!);
   const check = (file: string, digest: string) => {
@@ -151,19 +161,21 @@ function checkMaterials(contents: ReadonlyMap<string, string>, files: ReadonlyMa
     assert.ok(files.has('notices/standard/' + item.name + '/' + item.name + '.rb'), item.name);
   }
   const sharp: { file: string; sha256: string }[] = JSON.parse(contents.get('sharp-inputs.json')!);
-  assert.equal(new Set(sharp.map(item => item.file)).size, 32);
+  assert.equal(sharp.length, 32);
+  assert.deepEqual(sharp.map(item => item.file).sort(), [...files.keys()].filter(file => file.startsWith('sharp/')).sort());
   for (const item of sharp) check(item.file, item.sha256);
   for (const path of ['native/apple/adapter.m', 'native/apple/main.rs', 'native/video/workshopdec.c',
     'scripts/apple-decoders.ts', 'scripts/build-apple.ts', 'scripts/build-mac-media.ts', 'scripts/stage-mac-media.ts'])
     check('notices/standard/build/' + basename(path), files.get('WorkshopSource/' + path)!);
-  const packages: { name: string; version: string }[] = JSON.parse(contents.get('notices/app/packages.json')!);
+  const packages: { name: string; version: string; license: string }[] = JSON.parse(contents.get('notices/app/packages.json')!);
   const names = [...files.keys()];
-  assert.equal(new Set(packages.map(item => item.name + '@' + item.version)).size, 18);
+  assert.deepEqual(packages.map(item => item.name + '@' + item.version).sort(), Object.values(reviewed).flat().sort());
   for (const item of packages) {
+    assert.ok(Object.hasOwn(reviewed, item.license) && reviewed[item.license]!.includes(item.name + '@' + item.version), item.name);
     const prefix = 'notices/app/npm/' + item.name + '@' + item.version + '/';
     assert.ok(names.some(name => name.startsWith(prefix)), 'Missing npm notice: ' + prefix);
   }
-  const locks = [...contents.keys()].filter(file => /^recipes\/librsvg\.[a-z]+\.lock$/i.test(file));
+  const locks = [...contents.keys()].filter(file => upstreamLock.test(file));
   assert.equal(locks.length, 1, 'Expected one upstream librsvg lockfile');
   const release = checkRegistry(contents.get(locks[0]!)!, files);
   const resolved = checkRegistry(contents.get('recipes/librsvg-darwin.lock')!, files);
@@ -174,7 +186,8 @@ function checkMaterials(contents: ReadonlyMap<string, string>, files: ReadonlyMa
   const graph = new Set(contents.get('recipes/librsvg-darwin.txt')!.trim().split('\n')
     .map(line => line.split(' ').slice(0, 2).join(' ')));
   assert.equal(graph.size, 166);
-  assert.equal(new Set(producer).size, 164);
+  assert.equal(producer.length, 164);
+  assert.equal(new Set(producer).size, producer.length);
   for (const entry of producer) assert.ok(graph.has(entry), 'Missing producer dependency: ' + entry);
   for (const entry of graph) {
     const [name, v] = entry.split(' v');

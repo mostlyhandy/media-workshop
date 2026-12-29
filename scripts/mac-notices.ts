@@ -13,7 +13,7 @@ const upstream: Record<string, string> = {
 };
 
 // An upgrade can add code with a new license even if the parent keeps its terms.
-const reviewed: Record<string, string[]> = {
+export const reviewed: Record<string, string[]> = {
   MIT: ['@img/colour@1.1.0', '@koromix/koffi-darwin-arm64@3.5.1', 'buffer-crc32@1.0.0',
     'effect@4.2.2', 'fflate@0.8.4', 'koffi@3.5.1', 'pend@1.2.0', 'pngjs@7.0.0', 'react@19.3.1',
     'react-dom@19.3.1', 'scheduler@0.28.0', 'yauzl@3.4.0', 'yazl@3.3.1'],

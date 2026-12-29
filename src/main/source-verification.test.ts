@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createWriteStream, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { ZipFile } from 'yazl';
 import { expect, test } from 'vitest';
-import { checkInstalledNotices, checkInventory, checkRegistry } from '../../scripts/verify-source';
+import { checkInstalledNotices, checkInventory, checkRegistry, readSource } from '../../scripts/verify-source';
 
 const digest = createHash('sha256').update('original').digest('hex');
 const index = digest + '  ./source.txt\n';
@@ -57,5 +59,32 @@ test('installed originals must match both notice trees even when supplements are
     expect(() => checkInstalledNotices(app, files)).toThrow(/Unexpected notice/);
   } finally {
     rmSync(app, { recursive: true, force: true });
+  }
+});
+
+test('source ZIP matches Git file bytes and rejects missing, substituted or ambiguous entries', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'source archive '));
+  try {
+    const archive = join(root, 'source.zip');
+    const name = 'WorkshopSource/LICENSE';
+    const bytes = Buffer.from('original');
+    const blob = createHash('sha1').update('blob 8\0').update(bytes).digest('hex');
+    const tracked = new Map([[name, blob]]);
+    async function read(...paths: string[]) {
+      const zip = new ZipFile();
+      const done = pipeline(zip.outputStream, createWriteStream(archive));
+      for (const path of paths) zip.addBuffer(bytes, path);
+      zip.end();
+      await done;
+      return readSource(archive, tracked);
+    }
+    expect((await read(name)).files.get(name)).toBe(digest);
+    await expect(read('LICENSE')).rejects.toThrow(/Missing tracked/);
+    await expect(read(name, name.toLowerCase())).rejects.toThrow(/Invalid source path/);
+    await expect(read(name, 'WorkshopSource/extra')).rejects.toThrow(/differs from signed/);
+    tracked.set(name, '0'.repeat(40));
+    await expect(read(name)).rejects.toThrow(/differs from signed/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
