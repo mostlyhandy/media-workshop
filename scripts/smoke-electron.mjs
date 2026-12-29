@@ -55,6 +55,13 @@ async function launch() {
     };
   }, { source, output, image, archive });
   page = await app.firstWindow();
+  if (process.platform === 'darwin') {
+    const update = await app.evaluate(({ Menu }) => {
+      const item = Menu.getApplicationMenu()?.getMenuItemById('workshop-updates');
+      return [item?.label, item?.enabled];
+    });
+    assert.deepEqual(update, ['Check for Updates…', true]);
+  }
   page.setDefaultTimeout(12_000);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (entry) => {

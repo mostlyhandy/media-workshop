@@ -54,6 +54,12 @@ Open `dist/standard/mac-arm64/Media Workshop.app` in Finder. Standard uses Apple
 
 We test the desktop app on macOS. Physical disc and player compatibility depend on your equipment. This source tree includes no installer or media tool binaries.
 
+## Updates and feedback
+
+On a Mac, choose **Media Workshop → Check for Updates…** to check GitHub for published Mac builds. The check is manual. It sends no project information and never interrupts a job to install an update. See the [Mac beta guide](docs/release/MAC_BETA.md) for compatibility and installation details.
+
+Other Mostly Handy projects include [Dictate](https://github.com/mostlyhandy/Dictate) for speech on Mac and [Pack Mate](https://pack-mate.mostlyhandy.workers.dev/) for offline packing lists.
+
 ## Your files
 
 No account is required. Project data, recent file paths, generated frames and job history stay in your local profile. Keep your originals and backups. A [project package](docs/guides/PROJECT_PACKAGES.md) includes copies of linked media, even footage you trimmed out. Check its contents before sharing it. Use only material you have permission to copy.

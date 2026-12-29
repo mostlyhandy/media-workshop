@@ -1,7 +1,7 @@
 {
   "name": "disc-composer",
   "productName": "Media Workshop",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "description": "Author video DVDs, export movies and offline collections, inspect tracks and edit subtitles.",
   "author": "Kai (Mostly Handy)",
@@ -15,6 +15,8 @@
     "dev:web": "bun run prepare:menu && vite --config vite.web.config.mts",
     "build": "bun run prepare:menu && electron-vite build",
     "build:web": "bun run prepare:menu && vite build --config vite.web.config.mts",
+    "build:site": "bun scripts/build-site.ts",
+    "smoke:site": "bun run build:site && bun scripts/check-site.ts",
     "benchmark:aot": "bun run prepare:menu && bun scripts/benchmark-aot.ts",
     "benchmark": "bun run prepare:menu && vitest run --config vitest.performance.config.mts",
     "typecheck": "bun node_modules/@typescript/native/bin/tsc --noEmit",
@@ -107,6 +109,8 @@
     "mac": {
       "category": "public.app-category.video",
       "minimumSystemVersion": "27.0",
+      "bundleShortVersion": "0.1.0",
+      "bundleVersion": "1",
       "type": "distribution",
       "hardenedRuntime": true,
       "identity": null,

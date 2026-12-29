@@ -27,6 +27,7 @@ import { recentStore } from './recents';
 import { scanScenes } from './scenes';
 import { discoverArtwork, previewArtwork, saveArtwork } from './artwork';
 import { Jobs } from './jobs';
+import { installUpdateMenu } from './updateMenu';
 import { readPreviousProjects } from './legacy';
 import { StudioAccess, readQuickEdit } from './subtitles/access';
 import { JobScheduler, SettingsStore, PythonOcrWorker, ToolkitDb, AppScope as StudioScope } from './subtitles/toolkit';
@@ -817,6 +818,7 @@ if (hasLock) {
     if (quitRequested) return;
     protocol.handle('disc-media', (request) => runEntry(serveMedia(request)));
     register(root, mediaTools);
+    installUpdateMenu();
     createWindow();
   }).catch((error) => {
     if (quitRequested) return;
