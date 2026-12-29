@@ -40,16 +40,18 @@ bun run verify:mac:standard
 
 Open `dist/standard/mac-arm64/Media Workshop.app` in Finder. Standard uses Apple media services and includes its own media tools. For more formats, you can [choose a trusted FFmpeg and FFprobe pair](docs/guides/USING_MEDIA_WORKSHOP.md#choosing-media-tools-on-a-mac) in **Activity → Advanced media tools**. Restart to switch. The [Extended build](docs/release/RELEASE_READINESS.md#extended) also offers software H.264 encoding and Tesseract for English subtitles.
 
+Already have FFmpeg? The [External edition](docs/release/RELEASE_READINESS.md#external) uses tools you install separately. Build it with `bun run package:mac:external` and open the app in `dist/external/mac-arm64`. Choose **Find on this Mac** to review local programs. DVD tools are optional for movie work.
+
 ### Tools by task
 
 | Goal | What you need |
 | --- | --- |
 | Edit a menu or try the interface | Desktop build, or `bun run dev:web` for the browser subset |
-| Export a movie or collection | SDR video and FFmpeg with H.264 and AAC. Mac builds use VideoToolbox and AudioToolbox. Extended also includes x264 fallback. |
-| Recognize PGS or VobSub images | Vision for English in Standard or Tesseract with the source language installed in Extended, plus spuunmux for VobSub |
+| Export a movie or collection | SDR video and FFmpeg with H.264 and AAC. Standard uses VideoToolbox and AudioToolbox. Extended also includes x264 fallback. |
+| Recognize PGS or VobSub images | Vision for English in Standard and External or Tesseract with the source language installed in Extended, plus spuunmux for VobSub |
 | Author DVD files | FFmpeg, FFprobe and dvdauthor. Extended also uses spumux. |
 | Read DVD titles or check a multi-page menu | FFmpeg and FFprobe with the `dvdvideo` demuxer |
-| Create a DVD-Video ISO | Built into Standard. Extended uses genisoimage or mkisofs. |
+| Create a DVD-Video ISO | Built into Standard and External. Extended uses genisoimage or mkisofs. |
 | Write a physical disc | macOS, a compatible writer and suitable media |
 
 We test the desktop app on macOS. Physical disc and player compatibility depend on your equipment. This source tree includes no installer or media tool binaries.

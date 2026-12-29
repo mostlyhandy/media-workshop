@@ -5,7 +5,7 @@ import { Effect } from 'effect';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { decodeRequest } from './contracts';
 import { runExternalProbe } from './tools';
-import { checkExternalMedia, externalMediaActive, selectedMediaTool, startExternalMedia, type Probe } from './externalMedia';
+import { checkExternalMedia, discoverMedia, externalMediaActive, selectedMediaTool, startExternalMedia, type Probe } from './externalMedia';
 import { openExternalMedia } from './externalMediaSettings';
 
 const run = Effect.runPromise;
@@ -195,5 +195,89 @@ if (process.platform === 'darwin' && process.env.WORKSHOP_TEST_EXTERNAL) {
     expect(choice?.ffmpeg).toBe(fixture);
     await startExternalMedia(choice);
     expect(await selectedMediaTool('ffprobe')).toBe(await realpath('out/mac-fixtures/bin/ffprobe'));
+  });
+}
+
+async function dvdFixture() {
+  const folder = join(root, 'DVD programs');
+  await mkdir(folder);
+  const dvd = { dvdauthor: join(folder, 'dvdauthor'), spuunmux: join(folder, 'spuunmux') };
+  for (const path of Object.values(dvd)) await writeFile(path, native(path), { mode: 0o755 });
+  probe.mockImplementation(async (path, args) => ({
+    stdout: args[0] === '-h' ? 'DVDAuthor::' + basename(path) + ', version 0.7.2.\n' : listing(path, args),
+  }));
+  return dvd;
+}
+
+const externalLaunch = () => run(openExternalMedia(root, dialogs, probe, true));
+
+it('discovers complete pairs in separate locations without starting a process', async () => {
+  await expect(discoverMedia([])).rejects.toThrow(/Choose ffmpeg manually/);
+  expect(await discoverMedia([root])).toEqual({ file: ffmpeg, dvd: undefined });
+  const dvd = await dvdFixture();
+  expect(await discoverMedia([join(root, 'DVD programs'), root])).toEqual({ file: ffmpeg, dvd: dvd.dvdauthor });
+  expect(probe).not.toHaveBeenCalled();
+  const standard = await launch();
+  for (const action of ['detect', 'chooseDvd'] as const) await expect(run(standard(action))).rejects.toThrow(/external edition/);
+});
+
+it.each(['dvdauthor', 'spuunmux'] as const)('isolates external preferences and blocks every tool on a changed %s', async name => {
+  const dvd = await dvdFixture();
+  const configure = await externalLaunch();
+  dialogs.pick.mockResolvedValueOnce(ffmpeg).mockResolvedValueOnce(dvd.dvdauthor);
+  expect((await run(configure('chooseDvd'))).next).toMatchObject({ ffmpeg, ffprobe, dvd, dvdReader: true });
+  expect(dialogs.consent).toHaveBeenCalledWith({ ffmpeg, ffprobe, dvd });
+  expect(dialogs.consent.mock.invocationCallOrder[0]).toBeLessThan(probe.mock.invocationCallOrder[0]!);
+  await launch();
+  expect(await selectedMediaTool('ffmpeg')).toBeUndefined();
+  const restarted = await externalLaunch();
+  expect(await selectedMediaTool(name)).toEqual(dvd[name]);
+  await writeFile(dvd[name], native('changed'));
+  await expect(selectedMediaTool('ffprobe')).rejects.toThrow(/changed/);
+  await externalLaunch();
+  await expect(selectedMediaTool('dvdauthor')).rejects.toThrow(/changed/);
+  await run(restarted('reset'));
+  await externalLaunch();
+  expect(await selectedMediaTool(name)).toBeUndefined();
+});
+
+it('runs nothing after cancelled DVD selection or consent and rejects mismatched versions', async () => {
+  const dvd = await dvdFixture();
+  const configure = await externalLaunch();
+  dialogs.pick.mockResolvedValueOnce(ffmpeg).mockResolvedValueOnce(undefined);
+  await run(configure('chooseDvd'));
+  expect(dialogs.consent).not.toHaveBeenCalled();
+  dialogs.pick.mockResolvedValueOnce(ffmpeg).mockResolvedValueOnce(dvd.dvdauthor);
+  dialogs.consent.mockResolvedValueOnce(false);
+  await run(configure('chooseDvd'));
+  expect(probe).not.toHaveBeenCalled();
+  dialogs.pick.mockResolvedValueOnce(ffmpeg).mockResolvedValueOnce(dvd.dvdauthor);
+  probe.mockImplementation(async (path, args) => ({
+    stdout: args[0] === '-h' ? 'DVDAuthor::' + basename(path) + ', version 0.7.' + (path === dvd.spuunmux ? '1.' : '2.')
+      : listing(path, args),
+  }));
+  await expect(run(configure('chooseDvd'))).rejects.toThrow(/matching dvdauthor/);
+  expect((await run(configure('status'))).next).toBeUndefined();
+});
+
+it('allows movies without DVD tools and reports incomplete reader support after restart', async () => {
+  const configure = await externalLaunch();
+  probe.mockImplementation(async (path, args) => ({ stdout: listing(path, args).replace('dvdvideo', 'other') }));
+  expect((await run(configure('choose'))).next?.dvdReader).toBe(false);
+  const restart = await externalLaunch();
+  expect((await run(restart('status'))).current?.dvdReader).toBe(false);
+  expect(await selectedMediaTool('ffmpeg')).toBe(ffmpeg);
+  expect(await selectedMediaTool('dvdauthor')).toBeUndefined();
+});
+
+if (process.platform === 'darwin' && process.env.WORKSHOP_TEST_HOMEBREW === '1') {
+  it('checks the local Homebrew tools with the production probes', async () => {
+    const { file, dvd } = await discoverMedia(['/opt/homebrew/bin']);
+    expect(dvd).toBeDefined();
+    const selected = await checkExternalMedia(file, async paths =>
+      [paths.ffmpeg, paths.ffprobe, paths.dvd!.dvdauthor, paths.dvd!.spuunmux].every(path =>
+        path.startsWith('/opt/homebrew/Cellar/')), runExternalProbe, new AbortController().signal, { dvd });
+    expect(selected?.dvd).toBeDefined();
+    console.log('Checked local media tools', selected?.version, 'DVD reader', selected?.dvdReader);
   });
 }

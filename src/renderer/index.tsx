@@ -58,7 +58,9 @@ function readTheme(): 'dark' | 'light' {
 
 function App() {
   const [tool, setTool] = useState<Tool>('Disc Composer');
-  const [panel, setPanel] = useState<'library' | 'commands' | 'export' | 'print' | 'mediaTools'>();
+  const [panel, setPanel] = useState<'library' | 'commands' | 'export' | 'print' | 'mediaTools' | undefined>(
+    api.externalBuild && !api.externalMediaActive ? 'mediaTools' : undefined,
+  );
   const [draft, setDraft] = useState<WorkspaceMediaAsset[]>();
   const [watch, setWatch] = useState<string>();
   const [targets, setTargets] = useState<{ title: string; items: Action[] }>();
@@ -362,7 +364,7 @@ function App() {
   ] : [];
   const openMediaTools = () => setPanel('mediaTools');
   const advanced: Action[] = api.externalMediaAvailable ? [{
-    label: 'Advanced media tools', icon: 'settings', hint: 'Choose or reset FFmpeg and ffprobe on this Mac.', run: openMediaTools,
+    label: 'Advanced media tools', icon: 'settings', hint: api.externalBuild ? 'Set up FFmpeg and DVD tools on this Mac.' : 'Choose or reset FFmpeg and ffprobe on this Mac.', run: openMediaTools,
   }] : [];
   const commands: Action[] = [
     ...(!project ? [{ label: 'New project', icon: 'disc' as const, run: () => create(createProject()) }] : []),

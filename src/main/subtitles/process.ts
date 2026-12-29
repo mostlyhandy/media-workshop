@@ -1,3 +1,4 @@
+import { externalBuild } from '../mediaProfile'
 import { packagedMacTool, resolveTool as mediaTool, spawnSubtitleTool } from '../tools'
 import type { ChildProcess } from 'node:child_process'
 import { constants } from 'node:fs'
@@ -166,6 +167,11 @@ export async function tool(runtime: Runtime, name: Tool) {
     if (override) return inPath(override)
     const path = await mediaTool(name)
     if (!path) throw new Error(name + ' is unavailable. Select an FFmpeg installation to use this feature.')
+    return path
+  }
+  if (runtime.packaged && externalBuild && name === 'spuunmux') {
+    const path = await mediaTool(name)
+    if (!path) throw new Error('Choose DVDAuthor with spuunmux in Advanced media tools to read DVD subtitles.')
     return path
   }
   if (runtime.packaged) return packagedPath(runtime.resources, 'runtime/tools/' + name).then(executable)

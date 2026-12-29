@@ -242,7 +242,10 @@ export function Burn({ project, film, update, attempt, report }: StageProps) {
                   <p>Checking originals and DVD tools…</p>
                 ) : (
                   <>
-                    {!!missing?.length && <p className="warn">Install {missing.join(', ')} to continue.</p>}
+                    {!!missing?.length && <p className="warn">{api.externalBuild && missing.some(tool =>
+                      ['ffmpeg', 'ffprobe', 'dvdauthor'].includes(tool))
+                      ? 'Open Advanced media tools (⌘ K) and choose FFmpeg + DVD, then restart.'
+                      : 'Install ' + missing.join(', ') + ' to continue.'}</p>}
                     {problems.map(({ message, fix }, index) => (
                       <div key={index} className="actions">
                         <span className="warn">{message}</span>
@@ -362,7 +365,7 @@ export function Burn({ project, film, update, attempt, report }: StageProps) {
           <h3>Encoding settings</h3>
           <p className="feedback muted">
             Higher video rates keep more detail and use more space. Two passes can improve quality
-            but take longer. {api.standardBuild ? 'Standard uses uncompressed stereo PCM. Allow more disc space for audio.'
+            but take longer. {api.standardBuild ? 'This edition uses uncompressed stereo PCM. Allow more disc space for audio.'
               : 'AC3 works with most DVD players. PCM uses more space.'}
             {project.settings.audio === 'MP2' && ' Some players cannot play MP2 audio.'}
           </p>

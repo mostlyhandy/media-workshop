@@ -1,17 +1,29 @@
 import { strict as assert } from 'node:assert';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { version } from '../package.json';
 import { chromium } from 'playwright';
 
+const local = process.argv.includes('--local');
+const folder = local ? 'dist/preview' : 'dist/site';
 const browser = await chromium.launch();
 try {
   for (const [width, height] of [[360, 780], [768, 940], [1024, 768], [1440, 900]] as const) {
     const page = await browser.newPage({ viewport: { width, height }, offline: true });
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(pathToFileURL(resolve('dist/site/index.html')).href);
-    await page.screenshot({ path: resolve('dist/site-' + width + '.png'), fullPage: true });
-    assert.equal(await page.locator('[download]').count(), 0);
+    await page.goto(pathToFileURL(resolve(folder, 'index.html')).href);
+    await page.screenshot({ path: resolve(folder + '-' + width + '.png'), fullPage: true });
+    if (local) {
+      const name = 'downloads/Media-Workshop-' + version;
+      assert.deepEqual(await page.locator('#install a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+        [name + '-arm64.dmg', name + '-arm64.zip', 'downloads/SHA256SUMS', name + '-source.zip']);
+      assert.match(await page.locator('#install').innerText(), /Private preview/);
+    } else {
+      assert.equal(await page.locator('[download], a[href*="downloads/"]').count(), 0);
+      assert.equal(await page.locator('#install a').getAttribute('href'),
+        'https://github.com/mostlyhandy/media-workshop#run-from-source');
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.ok(await page.evaluate(() => [...document.images].every(i => i.naturalWidth > 0)));
     const panel = page.locator('.screen');

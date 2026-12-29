@@ -2,7 +2,7 @@ import { constants, createReadStream, createWriteStream } from 'node:fs';
 import { access, realpath, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { externalMediaActive, selectedMediaTool } from './externalMedia';
-import { standardBuild, macMediaTools } from './mediaProfile';
+import { externalBuild, standardBuild, macMediaTools } from './mediaProfile';
 import { basename, delimiter, isAbsolute, join } from 'node:path';
 import { Context, Data, Effect, Layer } from 'effect';
 import { CancelledError, ToolError, TimeoutError, failure } from './errors';
@@ -13,6 +13,7 @@ export type Tool =
   | 'ffmpeg'
   | 'ffprobe'
   | 'dvdauthor'
+  | 'spuunmux'
   | 'spumux'
   | 'mkisofs'
   | 'genisoimage'
@@ -46,6 +47,9 @@ function macResources() {
 export async function resolveTool(tool: Tool): Promise<string | null> {
   const resources = macResources();
   if (resources) {
+    if (externalBuild && (tool === 'ffmpeg' || tool === 'ffprobe' || tool === 'dvdauthor' || tool === 'spuunmux'))
+      return await selectedMediaTool(tool) ?? null;
+    if (externalBuild && macMediaTools.some(name => name === tool)) return null;
     if (tool === 'ffmpeg' || tool === 'ffprobe') {
       const selected = await selectedMediaTool(tool);
       if (selected) return selected;
@@ -111,11 +115,12 @@ interface ToolOptions {
 
 export class ToolExitError extends Data.TaggedError('ToolExitError')<{
   tool: Tool;
+  code: number | null;
   stderr: string;
   message: string;
 }> {
   constructor(tool: Tool, code: number | null, stderr: string) {
-    super({ tool, stderr, message: `${tool} exited with code ${code}: ${stderr.trim().slice(-2400)}` });
+    super({ tool, code, stderr, message: `${tool} exited with code ${code}: ${stderr.trim().slice(-2400)}` });
   }
 }
 
@@ -206,7 +211,7 @@ function spawnTool(command: string, tool: Tool, args: readonly string[], options
 
 export async function runExternalProbe(command: string, args: readonly string[], signal?: AbortSignal) {
   const name = basename(command);
-  if (!isAbsolute(command) || (name !== 'ffmpeg' && name !== 'ffprobe'))
+  if (!isAbsolute(command) || (name !== 'ffmpeg' && name !== 'ffprobe' && name !== 'dvdauthor' && name !== 'spuunmux'))
     throw new Error('Expected a selected media executable.');
   signal?.throwIfAborted();
   const child = spawnTool(command, name, args, {});
@@ -215,6 +220,12 @@ export async function runExternalProbe(command: string, args: readonly string[],
   active.addEventListener('abort', abort, { once: true });
   try {
     return await child.result;
+  } catch (error) {
+    // DVDAuthor 0.7 prints help to stderr and exits nonzero. The caller validates the exact banner.
+    if (args.length === 1 && args[0] === '-h' && error instanceof ToolExitError &&
+        ((name === 'dvdauthor' && error.code === 1) || (name === 'spuunmux' && error.code === 255)))
+      return { stdout: error.stderr, stderr: '' };
+    throw error;
   } finally {
     active.removeEventListener('abort', abort);
     active.throwIfAborted();
@@ -248,7 +259,9 @@ const executeTool = Effect.fn('ToolRunner.run')(function* (
   // VideoToolbox rejects unsupported bitstreams. Never publish a partial decode.
   if (tool === 'ffmpeg' && standardBuild && !externalMediaActive() && args.includes('-i') && !args.includes('-xerror'))
     args = ['-xerror', ...args];
-  if (!command) return yield* new ToolError({ message: macResources()
+  if (!command) return yield* new ToolError({ message: externalBuild && (tool === 'ffmpeg' || tool === 'ffprobe' || tool === 'dvdauthor')
+    ? 'Set up ' + tool + ' in Advanced media tools, then quit and reopen Media Workshop.'
+    : macResources()
     ? `Missing ${tool}. Check the Media Workshop installation and macOS version.`
     : `Install ${tool} before running this operation.` });
   return yield* withCancellation(

@@ -41,6 +41,7 @@ export const browser: Bridge = {
   desktop: false,
   macTitleBar: false,
   appleVideo: false,
+  externalBuild: false,
   standardBuild: false,
   externalMediaActive: false,
   externalMediaAvailable: false,

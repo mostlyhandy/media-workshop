@@ -6,8 +6,16 @@ Standard uses Apple video and audio services for supported H.264, HEVC and AAC f
 
 Standard reads English subtitle images with Apple Vision. First use may take several minutes. Plain DVD subtitles need supported glyphs and up to four lines. Extended provides Tesseract, broader input formats, software H.264 and additional DVD audio choices.
 
-To use an installed FFmpeg pair, open **Advanced media tools** from Activity or the command palette. Select a trusted native ffmpeg executable alongside its matching ffprobe. Review both paths before choosing **Trust and check**. These programs run with your permissions. The app checks capabilities and records their identities locally. Quit and reopen to switch, or choose **Use built-in tools** and restart to revert. After an update, review the pair again. No download is required. External tools replace only FFmpeg and FFprobe. DVD authoring and OCR still follow the build profile.
+In Standard or Extended, to use an installed FFmpeg pair, open **Advanced media tools** from Activity or the command palette. Select a trusted native ffmpeg executable alongside its matching ffprobe. Review both paths before choosing **Trust and check**. These programs run with your permissions. The app checks capabilities and records their identities locally. Quit and reopen to switch, or choose **Use built-in tools** and restart to revert. After an update, review the pair again. No download is required. External tools replace only FFmpeg and FFprobe. DVD authoring and OCR still follow the build profile.
 
+### External edition
+
+Open **Set up media tools** on first launch or use **⌘ K → Advanced media tools** later. You can close setup to browse projects or edit a subtitle file.
+
+1. Choose **Find on this Mac** to look in the Homebrew and MacPorts bin folders. You can also choose **FFmpeg only** for movies or **FFmpeg + DVD** for the full set. In the file picker use **⇧⌘G** to enter a folder.
+2. Use FFmpeg 8 or later with matching ffprobe, software H.264, VideoToolbox, AAC, VP8 and Opus support. For DVD authoring and VobSub images, also select dvdauthor 0.7.x with its matching spuunmux. The two pairs can live in separate folders.
+3. Check every resolved path before approving. Local programs have your permissions and may support network access. The app checks versions and capabilities. A missing `dvdvideo` reader limits DVD title extraction and complex menu previews. You can still export movies.
+4. Quit and reopen after a change. Replacing a selected executable blocks the set until you review it again. If a package manager keeps an older installation, your selection still points to that version. Choose **Find on this Mac** again after an upgrade. **Clear selection** forgets these paths on restart and leaves your files and other editions’ settings intact.
 
 Drop videos anywhere in Media Workshop to inspect tracks, convert to MKV, extract embedded text or start a DVD. **Recent videos** keeps the last 12 video paths in your profile. **Clear list** leaves the originals alone. Projects appear in last-opened order and an open project resumes at launch. In Content, **Use in workshop** opens an original in another tool without closing the project. Use the search button or **⌘ K** (**Ctrl K** on other platforms) to find tools, project stages, recent projects and export actions. Conversion and extraction selections stay open when switching tools. Activity shows current progress in the toolbar and keeps job history. Right-click a project to jump directly to an editing stage.
 

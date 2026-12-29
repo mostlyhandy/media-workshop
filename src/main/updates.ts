@@ -10,7 +10,7 @@ function parse(version: string) {
   if (numbers.slice(0, parts[4] ? 4 : 3).every(Number.isSafeInteger)) return numbers;
 }
 
-export function selectUpdate(current: string, entries: unknown) {
+export function selectUpdate(current: string, entries: unknown, external = false) {
   const installed = parse(current);
   if (!installed || !Array.isArray(entries)) throw new Error('Invalid version or release list');
   let best = installed;
@@ -23,7 +23,7 @@ export function selectUpdate(current: string, entries: unknown) {
     const parts = parse(candidate);
     if (!parts || entry.prerelease !== (parts[3] !== Infinity) ||
         (installed[3] === Infinity && entry.prerelease)) continue;
-    const name = 'Media-Workshop-' + candidate + '-arm64.';
+    const name = 'Media-Workshop-' + (external ? 'External-' : '') + candidate + '-arm64.';
     if (!entry.assets.some((asset: { name?: string; state?: string; size?: number } | null) =>
       asset?.state === 'uploaded' && (asset.size ?? 0) > 0 &&
       (asset.name === name + 'zip' || asset.name === name + 'dmg'))) continue;
@@ -38,11 +38,11 @@ export function selectUpdate(current: string, entries: unknown) {
     : { status: published ? 'current' as const : 'empty' as const };
 }
 
-export async function checkForUpdates(version: string, request: typeof globalThis.fetch = globalThis.fetch) {
+export async function checkForUpdates(version: string, request: typeof globalThis.fetch = globalThis.fetch, external = false) {
   const response = await request(feed, {
     redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(10_000),
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Media-Workshop' },
   });
   if (!response.ok) throw new Error('GitHub returned ' + response.status);
-  return selectUpdate(version, await response.json());
+  return selectUpdate(version, await response.json(), external);
 }

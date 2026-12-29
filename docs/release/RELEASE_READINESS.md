@@ -4,7 +4,7 @@ Run the [development gates](../guides/DEVELOPMENT.md), including the installed-t
 
 ## Local macOS builds
 
-Both profiles are private development builds. Use a separate output for each. Their shared app identifier means you should quit one before testing the other. Keep older projects intact. Standard requires an explicit change to PCM for projects saved with another DVD audio format.
+Local packages are development builds. Use a separate output for each. Their shared app identifier means you should quit one before testing the other. Keep older projects intact. Standard and External require an explicit change to PCM for projects saved with another DVD audio format.
 
 ### Standard
 
@@ -20,6 +20,27 @@ bun run verify:mac:standard
 The app is in dist/standard/mac-arm64. Check the manifest, expected helper set, absent software decoders, seek results and DVD image extraction. Use the fixture tools on the test host for the same two Electron walkthroughs described below. Point WORKSHOP_TEST_APP at the Standard app. Run `WORKSHOP_TEST_EXTERNAL=1 bun run test src/main/externalMedia.test.ts` with freshly prepared fixture tools to exercise a real external pair.
 
 Standard retains GPL media helpers, MPEG-2, playback and image libraries. Review the exact build and corresponding source, including the adapter patches. Verify platform codec coverage, patent territories, DVD compatibility terms and trademarks independently. The former Extended workflow cannot qualify Standard. Use a separate protected Standard signing workflow with the reviewed helper inventory and [Mac beta checks](MAC_BETA.md). Keep distribution on hold until all applicable gates pass.
+
+### External
+
+On the same Mac platform, use the pinned Bun, Xcode command line tools and the compiler and standard library documentation listed above. No FFmpeg build or DVD tools are needed to package. Keep the output unsigned for local use.
+
+```sh
+bun install --frozen-lockfile
+bun run package:mac:external
+bun run verify:mac:external
+```
+
+The app is in dist/external/mac-arm64. Verify the platform helper, its sources and notices, Vision OCR, the Electron playback inventory and the absence of a bundled media runtime. Start with a fresh profile and [choose local tools](../guides/USING_MEDIA_WORKSHOP.md#external-edition). Test first launch and restart with real, trusted tools. The opt-in test below executes the prepared fixture binaries after simulating approval. Use a fresh test directory containing just copies of dvdauthor from out/mac-fixtures/bin and spuunmux from out/mac-subtitles/tools. Keep the fixture programs out of the application.
+
+```sh
+PATH="$PWD/out/mac-fixtures/bin:$PWD/out/mac-subtitles/tools:$PATH" \
+  WORKSHOP_TEST_DVD_DIR="${DVD_FIXTURES:?Set the absolute fixture directory}" \
+  WORKSHOP_TEST_APP="$PWD/dist/external/mac-arm64/Media Workshop.app" \
+  REQUIRE_SUBTITLE_OCR=1 bun run smoke:electron
+```
+
+For a separate check of a trusted Homebrew installation, `WORKSHOP_TEST_HOMEBREW=1 bun run test src/main/externalMedia.test.ts` executes the four local programs. Review them first. The app never grants this permission automatically. External downloads must use their own approved build, source archive and signing record. Manual checks look for Media-Workshop-External-VERSION-arm64.dmg or .zip.
 
 ### Extended
 

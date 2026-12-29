@@ -19,8 +19,8 @@ import { exportCaptions, extractCaptions } from './captions';
 import { exportPackage, importPackage } from './packages';
 import { ProjectStore } from './storage';
 import { localFile, resolveTool, runExternalProbe, withCancellation, type Tool } from './tools';
-import { standardBuild } from './mediaProfile';
-import { externalMediaActive } from './externalMedia';
+import { standardBuild, externalBuild } from './mediaProfile';
+import { currentMediaTools, externalMediaActive } from './externalMedia';
 import { openExternalMedia } from './externalMediaSettings';
 import { verifyIso } from './verifyIso';
 import { recentStore } from './recents';
@@ -558,6 +558,7 @@ function register(root: string, mediaTools?: Effect.Success<ReturnType<typeof op
     const available = Object.fromEntries(yield* Effect.forEach(tools, (tool) =>
       io(async () => [tool, !!(await resolveTool(tool))] as const, ValidationError), { concurrency: 4 },
     ));
+    if (externalBuild) available.dvdReader = currentMediaTools().current?.dvdReader === true;
     return { ...available, nativeIso: standardBuild, nativeSubpictures: standardBuild };
   }));
   handle('jobs', Effect.fn('IPC.jobs')(function* () {
@@ -700,6 +701,7 @@ function createWindow(): void {
     }),
     webPreferences: {
       additionalArguments: [
+        ...(externalBuild ? ['--workshop-external'] : []),
         ...(standardBuild ? ['--workshop-standard'] : []),
         ...(externalMediaAvailable ? ['--workshop-external-available'] : []),
         ...(externalMediaActive() ? ['--workshop-external-active'] : []),
@@ -794,26 +796,27 @@ if (hasLock) {
     const root = app.getPath('userData');
     runtime = createRuntime(root);
     const mediaTools = externalMediaAvailable ? await runEntry(openExternalMedia(root, {
-      pick: async () => {
+      pick: async (name) => {
+        const dvd = name === 'dvdauthor';
         const result = await dialog.showOpenDialog(owner(), {
-          title: 'Choose FFmpeg', buttonLabel: 'Review pair', properties: ['openFile', 'showHiddenFiles'],
-          message: 'Choose the ffmpeg executable. Media Workshop will look for ffprobe beside it.',
+          title: dvd ? 'Choose DVDAuthor' : 'Choose FFmpeg', buttonLabel: 'Select', properties: ['openFile', 'showHiddenFiles'],
+          message: dvd ? 'Choose dvdauthor with spuunmux beside it.' : 'Choose the ffmpeg executable. Media Workshop will look for ffprobe beside it.',
         });
         return result.canceled ? undefined : result.filePaths[0];
       },
-      consent: async ({ ffmpeg, ffprobe }) => {
+      consent: async ({ ffmpeg, ffprobe, dvd }) => {
         const result = await dialog.showMessageBox(owner(), {
           type: 'warning', message: 'Trust and run these media tools?',
           detail: [
-            ffmpeg, ffprobe,
-            'These programs can access your files with your permissions. Continue only if you trust where both came from.',
-            'Media Workshop will run them now to check compatibility. If both pass, it will use this pair after you quit and reopen the app.',
+            ffmpeg, ffprobe, ...(dvd ? [dvd.dvdauthor, dvd.spuunmux] : []),
+            'These programs can access your files with your permissions. Continue only if you trust their source.',
+            'Media Workshop will run them now to check compatibility. If all pass, it will use them after you quit and reopen the app.',
           ].join('\n\n'),
           buttons: ['Cancel', 'Trust and check'], defaultId: 0, cancelId: 0,
         });
         return result.response === 1;
       },
-    }, runExternalProbe)) : undefined;
+    }, runExternalProbe, externalBuild)) : undefined;
     currentJobs = await runEntry(Jobs);
     if (quitRequested) return;
     protocol.handle('disc-media', (request) => runEntry(serveMedia(request)));

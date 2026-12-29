@@ -26,7 +26,7 @@ it('requires a known packaged profile and never guesses a fallback', async () =>
     const dir = join(root, 'MediaToolLicenses');
     await mkdir(dir);
     expect(() => readProfile(root)).toThrow();
-    for (const profile of ['standard', 'extended', 'unknown']) {
+    for (const profile of ['standard', 'extended', 'external', 'unknown']) {
       await writeFile(join(dir, 'manifest.json'), JSON.stringify({ profile }));
       if (profile === 'unknown') expect(() => readProfile(root)).toThrow(/Invalid/);
       else expect(readProfile(root)).toBe(profile);

@@ -77,16 +77,18 @@ export interface RecentMedia {
   duration: number;
 }
 
-export type MediaToolsAction = 'status' | 'choose' | 'reset' | 'cancel';
+export type MediaToolsAction = 'status' | 'choose' | 'detect' | 'chooseDvd' | 'reset' | 'cancel';
 export interface MediaToolsPair {
   ffmpeg: string;
   ffprobe: string;
+  dvd?: { dvdauthor: string; spuunmux: string };
+  dvdReader?: boolean;
   version: string;
 }
 export interface MediaToolsStatus {
   current: MediaToolsPair | null;
   blocked?: string;
-  // Missing means unchanged. Null selects the bundled tools on next launch.
+  // Missing means unchanged. Null clears the selection on next launch.
   next?: MediaToolsPair | null;
 }
 
@@ -104,6 +106,7 @@ export interface Bridge {
   desktop: boolean;
   readonly macTitleBar: boolean;
   readonly appleVideo: boolean;
+  readonly externalBuild: boolean;
   readonly standardBuild: boolean;
   readonly externalMediaActive: boolean;
   readonly externalMediaAvailable: boolean;

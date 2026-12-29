@@ -20,7 +20,7 @@ import { publishDirectory } from './publish';
 import { AuthoringError, BurnError, CancelledError, ConflictError, IsoBuildError, attempt, errno, io } from './errors';
 import { staging, openedFile } from './resources';
 import { localFile, resolveTool, runTool, withCancellation } from './tools';
-import { standardBuild } from './mediaProfile';
+import { externalBuild, standardBuild } from './mediaProfile';
 import { authorDvdNavigation } from './dvdNavigation';
 import { verifyDvdNavigation } from './dvdNavigationVerify';
 import { writeDvdImage } from './dvdImage';
@@ -74,7 +74,9 @@ const authorDisc = Effect.fn('DvdAuthoringService.build')(function* (
   proof = false,
 ) {
   if (standardBuild && project.settings.audio !== 'PCM')
-    return yield* new AuthoringError({ message: 'Choose PCM in Burn settings for Standard DVD authoring.' });
+    return yield* new AuthoringError({ message: 'Choose PCM in Burn settings for DVD authoring in this edition.' });
+  if (externalBuild && !(yield* authorIo(() => resolveTool('dvdauthor'))))
+    return yield* new AuthoringError({ message: 'Choose FFmpeg + DVD in Advanced media tools, then restart before authoring.' });
   const media = yield* MediaProbe;
   const menu = yield* MenuRendererService;
   return yield* withCancellation(Effect.scoped(Effect.gen(function* () {
@@ -102,7 +104,9 @@ const authorDisc = Effect.fn('DvdAuthoringService.build')(function* (
       const { pages, firstPlay } = project.menu;
       if (useMenuFile && (pages.length !== 1 || firstPlay || pages[0]!.buttons.some((button) => button.transition)))
         return yield* new AuthoringError({
-          message: 'Install FFmpeg with dvdvideo support to preview multiple menu pages, first-play video or transitions.',
+          message: externalBuild
+            ? 'Choose FFmpeg with dvdvideo support in Advanced media tools to preview multiple pages, first-play video or transitions.'
+            : 'Install FFmpeg with dvdvideo support to preview multiple menu pages, first-play video or transitions.',
         });
     }
     const titleFiles = new Map<string, MenuSource>();
