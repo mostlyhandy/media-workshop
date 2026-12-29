@@ -58,7 +58,7 @@ function readTheme(): 'dark' | 'light' {
 
 function App() {
   const [tool, setTool] = useState<Tool>('Disc Composer');
-  const [panel, setPanel] = useState<'library' | 'commands' | 'export' | 'print' | 'mediaTools'>(
+  const [panel, setPanel] = useState<'library' | 'commands' | 'export' | 'print' | 'mediaTools' | undefined>(
     api.externalBuild && !api.externalMediaActive ? 'mediaTools' : undefined,
   );
   const [draft, setDraft] = useState<WorkspaceMediaAsset[]>();

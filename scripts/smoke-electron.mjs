@@ -170,6 +170,34 @@ async function smoke() {
   ]);
   const originalBytes = await readFile(source);
   await launch();
+  if (process.env.WORKSHOP_TEST_DVD_DIR) {
+    const ffmpeg = await realpath('out/mac-fixtures/bin/ffmpeg');
+    const dvd = await realpath(join(process.env.WORKSHOP_TEST_DVD_DIR, 'dvdauthor'));
+    const expected = [ffmpeg, await realpath('out/mac-fixtures/bin/ffprobe'), dvd,
+      await realpath(join(process.env.WORKSHOP_TEST_DVD_DIR, 'spuunmux'))];
+    await page.getByText('No tools selected', { exact: true }).waitFor();
+    const initial = await page.evaluate(() => window.discComposer.tools());
+    assert.ok(!initial.ffmpeg && !initial.ffprobe && !initial.dvdauthor);
+    await app.evaluate(({ dialog }, expected) => {
+      dialog.showOpenDialog = async (_window, options) => ({
+        canceled: false, filePaths: [expected[options.title === 'Choose FFmpeg' ? 0 : 2]],
+      });
+      dialog.showMessageBox = async (_window, options) => {
+        if (options.message !== 'Trust and run these media tools?' || options.defaultId !== 0 ||
+          !expected.every(path => options.detail.split('\\n\\n').includes(path))) throw new Error('Unexpected tool approval');
+        return { response: 1 };
+      };
+    }, expected);
+    await page.getByRole('button', { name: 'FFmpeg + DVD…' }).click();
+    await page.getByText('After restart', { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => window.discComposer.externalMediaActive), false);
+    await closeApplication();
+    await launch();
+    await page.waitForFunction(() => window.discComposer?.externalMediaActive);
+    const ready = await page.evaluate(() => window.discComposer.tools());
+    assert.ok(ready.ffmpeg && ready.ffprobe && ready.dvdauthor && ready.nativeIso && ready.nativeSubpictures);
+    console.log('External setup, consent, restart and tool selection passed.');
+  }
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
   assert.equal(await realpath(await app.evaluate(({ app }) => app.getPath('userData'))), await realpath(profile));
   assert.equal(await page.title(), 'Media Workshop');
