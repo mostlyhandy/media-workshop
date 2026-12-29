@@ -40,7 +40,15 @@ export class Processes {
           let error: Error | undefined
           child.on('error', (cause) => { error = cause })
           // Native OCR helpers share the worker's process group.
-          if (process.platform !== 'win32') child.once('exit', () => signalGroup(child, 'SIGKILL'))
+          // A group signal can be denied after the leader exits. Throwing here
+          // interrupts the other exit listeners and can prevent close from firing.
+          if (process.platform !== 'win32') child.once('exit', () => {
+            try { signalGroup(child, 'SIGKILL') }
+            catch (cause) {
+              error ??= cause instanceof Error ? cause : new Error(String(cause))
+              console.warn('Could not confirm subtitle helper cleanup:', cause)
+            }
+          })
           const closed = new Promise<{ code: number | null; signal: NodeJS.Signals | null; error?: Error }>(
             (done) => child.once('close', (code, signal) => done({ code, signal, error })),
           )
