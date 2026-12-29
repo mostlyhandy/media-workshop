@@ -48,7 +48,8 @@ export function macNotices(resources: string, mode: 'stage' | 'verify') {
       writeFileSync(path, bytes);
     } else assert.ok(bytes.equals(readFileSync(path)), 'Incorrect notice: ' + name);
   }
-  for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/release/REDISTRIBUTION.md'])
+  for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/release/REDISTRIBUTION.md',
+    'docs/release/STANDARD_RIGHTS.md'])
     include(name.split('/').pop()!, readFileSync(name));
   for (const name of ['LICENSE', 'LICENSES.chromium.html'])
     include('electron/' + name, readFileSync('node_modules/electron/dist/' + name));
