@@ -25,7 +25,9 @@ The build reads Fontsource packages and emits the installed copyright and licens
 
 ## External executables
 
-The [librsvg notices](packaging/notices/librsvg-components.txt) cover the reconstructed Apple Silicon dependency graph including build tools. They include the original declarations and a separately identified reference text for three MIT packages.
+The [librsvg notices](packaging/notices/librsvg-components.txt) include the complete Apple Silicon compilation list and two additional build dependencies. For block 0.1.6, objc-foundation 0.1.1 and objc_id 0.1.1, the release manifests declare MIT. The notices include the manifest declarations, source revisions, contributor credits and the full MIT terms with the origin of that text identified.
+
+Both Mac profiles include libvpx. Keep its BSD license in MediaToolLicenses/libvpx and its [additional patent grant](packaging/notices/libvpx-PATENTS) in Notices. The Opus notice in MediaToolLicenses/opus includes the [patent license references](https://opus-codec.org/license/).
 
 A source checkout contains build instructions for optional macOS helpers. It includes no FFmpeg, FFprobe, dvdauthor, spumux, genisoimage or cdrecord executables. Both profiles enable GPL components. Extended also includes x264. Standard builds the original VideoToolbox adapters inside FFmpeg and ships the adapter source alongside its build recipe. See [media tool details](packaging/MEDIA-TOOLS.md), [FFmpeg’s licensing page](https://ffmpeg.org/legal.html) and the [distribution checklist](docs/release/RELEASE_READINESS.md) before distributing binaries. Keep license texts, corresponding source, configuration, patches and build instructions matched to the exact artifacts.
 

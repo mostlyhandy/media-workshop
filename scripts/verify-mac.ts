@@ -6,7 +6,8 @@ import { join, resolve } from 'node:path';
 import { writeDvdImage } from '../src/main/dvdImage';
 import { readProfile, standardTools } from '../src/main/mediaProfile';
 import { macMediaTools, packagedMacTool } from '../src/main/tools';
-import { checkHelper, digest, encoders, sources, standardEncoders, standardSources } from './stage-mac-media';
+import { checkHelper, digest, encoders, sources, standardSources } from './stage-mac-media';
+import { codecNames, verifyStandardCodecs } from './codec-inventory';
 import { verifyPlayback } from './electron-media';
 import { macNotices } from './mac-notices';
 
@@ -70,6 +71,8 @@ export async function verifyMac(app: string) {
     }
     assert.ok(readFileSync(join(resources, 'migrations/20250117000001_initial_schema.sql'), 'utf8').length);
     const manifest = JSON.parse(readFileSync(join(resources, 'MediaToolLicenses/manifest.json'), 'utf8'));
+    assert.equal(manifest.components.find((item: { name: string }) => item.name === 'libvpx')?.version,
+      '1.17.0', 'Review libvpx-PATENTS against the new archive');
     assert.deepEqual(manifest.sources, standard ? standardSources : sources);
     assert.deepEqual(manifest.binaries, helpers.map(name => ({
       name, unsignedInputSHA256: digest(packagedMacTool(name, resources)!),
@@ -83,18 +86,14 @@ export async function verifyMac(app: string) {
         .map(file => ({ file, sha256: digest(join(runtime, file)) })));
     }
     const listed = (option: string) => run('ffmpeg', ['-hide_banner', option]).toString();
-    const codecs = (option: string) => listed(option).split('\n')
-      .flatMap(line => /^ [VAS][A-Z.]{5} ([\w-]+)/.exec(line)?.[1] ?? []);
-    const expected = (standard ? standardEncoders : Object.values(encoders).flat()).map(name => name === 'movtext' ? 'mov_text'
-      : name === 'libvpx_vp8' ? 'libvpx' : name);
-    assert.deepEqual(codecs('-encoders').sort(), expected.sort(), 'Review the packaged FFmpeg encoders');
-    const decoders = codecs('-decoders');
-    assert.ok(!decoders.includes('vvc'));
     if (standard) {
-      for (const required of ['h264_workshop', 'hevc_workshop', 'aac_at', 'mpeg2video', 'pcm_dvd'])
-        assert.ok(decoders.includes(required), 'Missing decoder ' + required);
-      assert.deepEqual(decoders.filter(name => /^(?:h264|hevc|aac|aac_fixed|aac_latm|ac3.*|eac3.*|dca.*|truehd|mlp|dolby.*)$/.test(name)), []);
-      assert.doesNotMatch(listed('-buildconf'), /--enable-libx264/);
+      verifyStandardCodecs('ffmpeg', listed);
+      verifyStandardCodecs('ffprobe', option => run('ffprobe', ['-hide_banner', option]).toString());
+    } else {
+      const expected = Object.values(encoders).flat().map(name => name === 'movtext' ? 'mov_text'
+        : name === 'libvpx_vp8' ? 'libvpx' : name);
+      assert.deepEqual(codecNames(listed('-encoders')), expected.sort(), 'Review the packaged FFmpeg encoders');
+      assert.ok(!codecNames(listed('-decoders')).includes('vvc'));
     }
     assert.deepEqual(listed('-muxers').split('\n').flatMap(line => /^\s+E\s+(\S+)/.exec(line)?.[1] ?? []).sort(),
       ['ass', 'dvd', 'framemd5', 'image2', 'image2pipe', 'matroska', 'mov', 'mp4', 'null', 'ogg',

@@ -96,7 +96,7 @@ for (const path of tracked.stdout.toString().split('\0'))
 // Accept only the exact reviewed text here, including in a public checkout.
 const attribution = 'packaging/notices/librsvg-components.txt';
 if (createHash('sha256').update(readFileSync(attribution)).digest('hex') !==
-    'e2cc4ad1250d0122d45ca0297f7ccf71cf1b9751480a2f480ebb98d42b0d4087')
+    'b9781cf1117966b098ce6e57acf1b6c08d0e71976ee10df96ac4a50f93db4f01')
   errors.push('Review the librsvg notices before changing the pinned inventory.');
 const matches = spawnSync('git', ['grep', '-niE', contentPattern, '--', ':!bun.lock', ':!' + attribution], { encoding: 'utf8' });
 if (matches.status === 0) errors.push(matches.stdout.toString().trim());
