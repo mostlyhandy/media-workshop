@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { openPromise } from 'yauzl';
 
 export function checkInventory(index: string, files: ReadonlyMap<string, string>) {
@@ -32,10 +33,33 @@ export function checkRegistry(lock: string, files: ReadonlyMap<string, string>) 
   return tracked;
 }
 
+// The source companion preserves the original signed notices. Corrections made
+// later live alongside them, never in place of the records in the signed app.
+export function checkInstalledNotices(app: string, files: ReadonlyMap<string, string>) {
+  const resources = join(app, 'Contents/Resources');
+  let count = 0;
+  for (const [folder, prefix] of [['Notices', 'notices/app/'], ['MediaToolLicenses', 'notices/standard/']] as const) {
+    const pending = new Set([...files.keys()].filter(name => name.startsWith(prefix)));
+    assert.ok(pending.size, 'Missing notice set: ' + prefix);
+    const root = join(resources, folder);
+    assert.ok(lstatSync(root).isDirectory(), root);
+    for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+      if (entry.isDirectory()) continue;
+      const path = join(entry.parentPath, entry.name);
+      const name = prefix + path.slice(root.length + 1);
+      assert.ok(entry.isFile() && pending.delete(name), 'Unexpected notice: ' + path);
+      assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), files.get(name), name);
+      count++;
+    }
+    assert.equal(pending.size, 0, 'Missing installed notices: ' + [...pending].join(', '));
+  }
+  return count;
+}
+
 const metadata = [
   'inputs.json', 'SHA256SUMS', 'source-pins.json', 'sharp-inputs.json', 'notices/standard/manifest.json',
   'recipes/librsvg-darwin.lock', 'recipes/librsvg-producer.txt',
-  'WorkshopSource/package.json',
+  'WorkshopSource/package.json', 'notices/app/packages.json', 'recipes/librsvg-darwin.txt',
 ];
 
 // The caller first authenticates the complete ZIP against an independent digest.
@@ -93,6 +117,13 @@ export async function verifySource(archive: string, commit: string, unsignedDige
   assert.equal(expected.size, 0, 'Missing tracked sources: ' + [...expected.keys()].join(', '));
   for (const name of metadata) assert.ok(contents.get(name), 'Missing source metadata: ' + name);
   checkInventory(contents.get('SHA256SUMS')!, files);
+  checkMaterials(contents, files, commit, tree, unsignedDigest, version);
+  console.log({ tree, tracked, checksums: files.size - 1 });
+  return files;
+}
+
+function checkMaterials(contents: ReadonlyMap<string, string>, files: ReadonlyMap<string, string>,
+  commit: string, tree: string, unsignedDigest: string, version: string) {
   const inputs = JSON.parse(contents.get('inputs.json')!);
   assert.equal(inputs.commit, commit);
   assert.equal(inputs.tree, tree);
@@ -105,11 +136,14 @@ export async function verifySource(archive: string, commit: string, unsignedDige
   const manifest = JSON.parse(contents.get('notices/standard/manifest.json')!);
   assert.equal(manifest.profile, 'standard');
   assert.equal(files.get('notices/standard/manifest.json'), inputs.mediaManifestSHA256);
-  const pins: Record<string, [string, string]> = JSON.parse(contents.get('source-pins.json')!);
+  const pins: Record<string, [string, string, ...string[]]> = JSON.parse(contents.get('source-pins.json')!);
   const check = (file: string, digest: string) => {
     assert.match(digest, /^[0-9a-f]{64}$/);
     assert.equal(files.get(file), digest, 'Missing or changed source input: ' + file);
   };
+  // Reviewed Standard dependency set. A change needs another source review.
+  assert.equal(Object.keys(pins).length, 12);
+  assert.deepEqual(manifest.components.map((item: { name: string }) => item.name), ['opus', 'libvpx', 'libpng']);
   for (const [file, [, digest]] of Object.entries(pins)) check('archives/' + file, digest);
   for (const [file, pin] of Object.entries(manifest.sources)) assert.deepEqual(pins[file], pin, file);
   for (const item of manifest.components) {
@@ -117,16 +151,38 @@ export async function verifySource(archive: string, commit: string, unsignedDige
     assert.ok(files.has('notices/standard/' + item.name + '/' + item.name + '.rb'), item.name);
   }
   const sharp: { file: string; sha256: string }[] = JSON.parse(contents.get('sharp-inputs.json')!);
+  assert.equal(new Set(sharp.map(item => item.file)).size, 32);
   for (const item of sharp) check(item.file, item.sha256);
+  for (const path of ['native/apple/adapter.m', 'native/apple/main.rs', 'native/video/workshopdec.c',
+    'scripts/apple-decoders.ts', 'scripts/build-apple.ts', 'scripts/build-mac-media.ts', 'scripts/stage-mac-media.ts'])
+    check('notices/standard/build/' + basename(path), files.get('WorkshopSource/' + path)!);
+  const packages: { name: string; version: string }[] = JSON.parse(contents.get('notices/app/packages.json')!);
+  const names = [...files.keys()];
+  assert.equal(new Set(packages.map(item => item.name + '@' + item.version)).size, 18);
+  for (const item of packages) {
+    const prefix = 'notices/app/npm/' + item.name + '@' + item.version + '/';
+    assert.ok(names.some(name => name.startsWith(prefix)), 'Missing npm notice: ' + prefix);
+  }
   const locks = [...contents.keys()].filter(file => /^recipes\/librsvg\.[a-z]+\.lock$/i.test(file));
   assert.equal(locks.length, 1, 'Expected one upstream librsvg lockfile');
   const release = checkRegistry(contents.get(locks[0]!)!, files);
   const resolved = checkRegistry(contents.get('recipes/librsvg-darwin.lock')!, files);
   const producer = contents.get('recipes/librsvg-producer.txt')!.trim().split('\n');
-  for (const entry of producer) {
+  assert.equal(release.size, 352);
+  assert.equal(resolved.size, 348);
+  for (const file of resolved) assert.ok(release.has(file), file);
+  const graph = new Set(contents.get('recipes/librsvg-darwin.txt')!.trim().split('\n')
+    .map(line => line.split(' ').slice(0, 2).join(' ')));
+  assert.equal(graph.size, 166);
+  assert.equal(new Set(producer).size, 164);
+  for (const entry of producer) assert.ok(graph.has(entry), 'Missing producer dependency: ' + entry);
+  for (const entry of graph) {
     const [name, v] = entry.split(' v');
     if (name === 'librsvg' || name === 'librsvg-c') assert.ok(files.has('sharp/rsvg-librsvg-' + v + '.tar.xz'), entry);
-    else assert.ok(resolved.has('librsvg-crates/' + name + '-' + v + '.crate'), entry);
+    else {
+      assert.ok(resolved.has('librsvg-crates/' + name + '-' + v + '.crate'), entry);
+      assert.ok(names.some(path => path.startsWith('notices/crates/' + name + '-' + v + '/')), entry);
+    }
   }
   for (const file of ['librsvg-components.txt', 'libvpx-PATENTS']) {
     const digest = createHash('sha256').update(readFileSync('packaging/notices/' + file)).digest('hex');
@@ -134,11 +190,12 @@ export async function verifySource(archive: string, commit: string, unsignedDige
     check('notices/' + location + '/' + file, digest);
   }
   for (const file of ['LICENSE', 'media-workshop.bundle', 'archives/chromium-ffmpeg.tar.gz',
-    'archives/sharp-libvips.tar.gz', 'recipes/chromium-DEPS', 'recipes/electron-DEPS',
+    'archives/electron-v45.8.2.tar.gz', 'archives/sharp-libvips.tar.gz', 'recipes/posix.sh',
+    'recipes/freetype.rb', 'recipes/libvpx.patch', 'recipes/libdvdread.patch', 'recipes/chromium-DEPS', 'recipes/electron-DEPS',
     'notices/app/electron/LICENSES.chromium.html', 'notices/app/LGPL-3.0-only.txt',
     'notices/standard/changes.txt', 'notices/standard/ffmpeg/COPYING.GPLv2',
     'notices/standard/dvdauthor/COPYING', 'notices/standard/libdvdnav/COPYING', 'notices/standard/libdvdread/COPYING'])
     assert.ok(files.has(file) && files.get(file) !== createHash('sha256').digest('hex'), 'Missing source material: ' + file);
-  console.log({ tree, tracked, checksums: files.size - 1, archives: Object.keys(pins).length,
+  console.log({ packages: packages.length, archives: Object.keys(pins).length,
     imageInputs: sharp.length, registry: release.size, resolved: resolved.size, producer: producer.length });
 }

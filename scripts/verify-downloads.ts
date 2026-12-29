@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { verifySource } from './verify-source';
+import { checkInstalledNotices, verifySource } from './verify-source';
 import { createHash } from 'node:crypto';
 import { createReadStream, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,7 +7,7 @@ import { version } from '../package.json';
 
 // Offline rehearsal. Supply the protected workflow receipt and a separately
 // recorded digest of the reviewed corresponding source, never the download's own list.
-const [folder, record, sourceDigest] = process.argv.slice(2);
+const [folder, record, sourceDigest, ...installed] = process.argv.slice(2);
 assert.ok(folder && record && sourceDigest && /^[a-f0-9]{64}$/.test(sourceDigest),
   'Expected downloads folder, trusted signing receipt and reviewed source SHA-256');
 const receipt = JSON.parse(readFileSync(record, 'utf8'));
@@ -34,5 +34,6 @@ for (const [file, digest] of expected) {
   for await (const data of createReadStream(join(folder, file))) hash.update(data);
   assert.equal(hash.digest('hex'), digest, file);
 }
-await verifySource(join(folder, source), receipt.appSha, receipt.digest, version);
+const files = await verifySource(join(folder, source), receipt.appSha, receipt.digest, version);
+for (const app of installed) console.log('Matching notices:', checkInstalledNotices(app, files), app);
 console.log('Standard downloads match the signing record and reviewed source for ' + receipt.appSha);
