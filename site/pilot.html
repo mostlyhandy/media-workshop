@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Media Workshop · Standard for Mac</title>
+<style>
+*{box-sizing:border-box}
+body{color:#27211d;background:#f8f5ee;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;width:min(820px,90%);margin:auto}
+header,section,footer{border-bottom:1px solid #d9d1c5;padding:24px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+strong{font-weight:650}
+header strong{font-size:20px;letter-spacing:-.05em}
+header strong::before{content:"";display:inline-block;width:11px;height:11px;border:4px solid #dc480b;border-radius:50%;vertical-align:-2px;margin-right:8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(40px,7vw,74px);letter-spacing:-.075em;line-height:1.03}
+h1 span{color:#dc480b}
+h2{font-size:23px;letter-spacing:-.04em}
+p{margin-top:10px}
+main>section:first-child{padding:44px 0}
+img{margin-left:-8px}
+a{color:#983405;text-underline-offset:3px}
+a:hover{color:#251610}
+li{padding:4px 0 4px 8px}
+ol{padding-left:20px;margin-bottom:0}
+code,pre{font:14px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{padding:15px;background:#ede8de;border-radius:10px}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+details{padding-top:8px}
+footer{font-size:14px;padding-bottom:48px}
+</style>
+</head>
+<body>
+<header><strong>Mostly Handy</strong><span>US pilot · {{version}}</span></header>
+<main>
+<section>
+<img alt="" src="data:image/png;base64,{{icon}}" width="92" height="92">
+<h1>Media Workshop<span>.</span></h1>
+<p>Standard for Mac &nbsp; / &nbsp; Apple silicon · macOS 27 or later</p>
+<p>This is a private test build. Keep the Downloads and Notices folders together.</p>
+</section>
+<section>
+<h2>Install one copy</h2>
+<ol>
+<li>Save your work, quit any older copy and back up your projects. Check the kit’s SHA-256 against the value supplied separately before installing.</li>
+<li>In Finder, open <strong>Downloads</strong> in this kit. Double-click <code>Media-Workshop-{{version}}-arm64.dmg</code> and drag Media Workshop to Applications. Eject the disk image.</li>
+<li>Open Media Workshop from Applications. If macOS blocks it, stop and record the warning. Leave Gatekeeper enabled.</li>
+</ol>
+<details><summary>Using the ZIP instead</summary>
+<p>Expand <code>Media-Workshop-{{version}}-arm64.zip</code> in Downloads and move the app to Applications. Both formats contain the same app.</p></details>
+<details><summary>Verify the files without installing anything</summary>
+<p>Open Terminal in this kit’s Downloads folder and run <code>shasum -a 256 -c SHA256SUMS</code>. All three files should report OK. This checks the copies inside the kit. Verify the outer ZIP separately using the digest supplied by the distributor.</p>
+<pre>{{checksums}}</pre></details>
+</section>
+<section>
+<h2>Try your first movie</h2>
+<p>Start with a short H.264 clip with AAC sound. Add a chapter, choose a cover frame, then test the menu in Preview. In Burn, create an ISO and use <strong>Verify existing ISO</strong> before trying a disc.</p>
+<p>Physical writing and standalone playback still need testing. Use expendable media only. The manual update command checks public GitHub releases. For pilot updates use the original distribution channel.</p>
+</section>
+<section>
+<h2>Matching source and licenses</h2>
+<p>The <a href="Downloads/Media-Workshop-{{version}}-source.zip">source ZIP</a> in Downloads includes the application, media helper sources, patches and build recipes. Expand it and start with README.md. Read notices/supplement alongside the original notices in notices/app and notices/standard.</p>
+<p>Media Workshop is <a href="Notices/LICENSE.txt">MIT licensed</a>. Separate FFmpeg and DVD utilities include GPL components. The playback and image libraries include LGPL components. You may modify and relink the libraries and debug your changes. See notices/app/REDISTRIBUTION.md in the source ZIP.</p>
+</section>
+</main>
+<footer><a href="Notices/librsvg-components.txt">Image credits</a> · <a href="Notices/libvpx-PATENTS.txt">libvpx grant</a> · <a href="Notices/LGPL-3.0-only.txt">LGPL 3</a> · <a href="Notices/GPL-3.0-only.txt">GPL 3</a></footer>
+</body>
+</html>

@@ -30,6 +30,7 @@
     "verify:mac:external": "bun run scripts/verify-mac.ts --external",
     "prepare:mac:standard": "bun run scripts/build-apple.ts && bun run scripts/build-mac-media.ts --standard",
     "package:mac:standard": "bun run build && bun run scripts/package-mac.ts --standard",
+    "package:mac:pilot": "bun scripts/verify-downloads.ts --pilot",
     "verify:mac:downloads": "bun scripts/verify-downloads.ts",
     "verify:mac:standard": "bun run scripts/verify-mac.ts --standard",
     "prepare:mac:extended": "bun run prepare:mac",
