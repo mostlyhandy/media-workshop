@@ -1,5 +1,5 @@
-import { standardBuild } from './mediaProfile';
-import { externalMediaActive } from './externalMedia';
+import { externalBuild, standardBuild } from './mediaProfile';
+import { currentMediaTools, externalMediaActive } from './externalMedia';
 import { Effect } from 'effect';
 import { lstat, mkdir, readdir, realpath, chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -133,6 +133,8 @@ export const scanConversions = Effect.fn('Workshop.scanConversions')(function* (
   const plans: ConversionPlan[] = [];
   const warnings: string[] = [];
   const videos = kind === 'video';
+  if (!videos && externalBuild && externalMediaActive() && currentMediaTools().current?.dvdReader === false)
+    return yield* invalid('Choose FFmpeg and FFprobe with dvdvideo support in Advanced media tools to read DVD titles.');
   const readAsset = importMedia ?? (yield* MediaProbe).read;
   // DVD title numbers are contiguous. Only an explicit end-of-directory
   // response ends a scan normally. A broken title must not hide later ones.

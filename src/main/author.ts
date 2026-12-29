@@ -20,7 +20,7 @@ import { publishDirectory } from './publish';
 import { AuthoringError, BurnError, CancelledError, ConflictError, IsoBuildError, attempt, errno, io } from './errors';
 import { staging, openedFile } from './resources';
 import { localFile, resolveTool, runTool, withCancellation } from './tools';
-import { standardBuild } from './mediaProfile';
+import { externalBuild, standardBuild } from './mediaProfile';
 import { authorDvdNavigation } from './dvdNavigation';
 import { verifyDvdNavigation } from './dvdNavigationVerify';
 import { writeDvdImage } from './dvdImage';
@@ -75,6 +75,8 @@ const authorDisc = Effect.fn('DvdAuthoringService.build')(function* (
 ) {
   if (standardBuild && project.settings.audio !== 'PCM')
     return yield* new AuthoringError({ message: 'Choose PCM in Burn settings for DVD authoring in this edition.' });
+  if (externalBuild && !(yield* authorIo(() => resolveTool('dvdauthor'))))
+    return yield* new AuthoringError({ message: 'Choose FFmpeg + DVD in Advanced media tools, then restart before authoring.' });
   const media = yield* MediaProbe;
   const menu = yield* MenuRendererService;
   return yield* withCancellation(Effect.scoped(Effect.gen(function* () {
