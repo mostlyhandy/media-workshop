@@ -69,7 +69,8 @@ export const openExternalMedia = Effect.fn('MediaTools.open')(function* (root: s
       }
       yield* atomicJson(file, choice ?? 'built-in');
       const { current, blocked } = currentMediaTools();
-      const unchanged = !blocked && current?.ffmpeg === choice?.ffmpeg && current?.ffprobe === choice?.ffprobe
+      const unchanged = !blocked && current?.dvdReader === choice?.dvdReader
+        && current?.ffmpeg === choice?.ffmpeg && current?.ffprobe === choice?.ffprobe
         && current?.hashes.ffmpeg === choice?.hashes.ffmpeg && current?.hashes.ffprobe === choice?.hashes.ffprobe
         && current?.dvd?.dvdauthor === choice?.dvd?.dvdauthor && current?.dvd?.spuunmux === choice?.dvd?.spuunmux
         && current?.hashes.dvdauthor === choice?.hashes.dvdauthor && current?.hashes.spuunmux === choice?.hashes.spuunmux;

@@ -104,7 +104,9 @@ const authorDisc = Effect.fn('DvdAuthoringService.build')(function* (
       const { pages, firstPlay } = project.menu;
       if (useMenuFile && (pages.length !== 1 || firstPlay || pages[0]!.buttons.some((button) => button.transition)))
         return yield* new AuthoringError({
-          message: 'Install FFmpeg with dvdvideo support to preview multiple menu pages, first-play video or transitions.',
+          message: externalBuild
+            ? 'Choose FFmpeg with dvdvideo support in Advanced media tools to preview multiple pages, first-play video or transitions.'
+            : 'Install FFmpeg with dvdvideo support to preview multiple menu pages, first-play video or transitions.',
         });
     }
     const titleFiles = new Map<string, MenuSource>();

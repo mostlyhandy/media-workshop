@@ -17,7 +17,7 @@ function Pair({ pair, label, blocked }: { pair: MediaToolsPair | null; label: st
     </div>
     {pair && !blocked && external && <>
       <p>Movie export & previews · Ready</p>
-      <p>{pair.dvd ? 'DVD authoring & subtitle images · Ready' : 'Add DVDAuthor for menu authoring and DVD subtitle images.'}</p>
+      <p>{pair.dvd ? 'DVD authoring & subtitle images · Ready' : 'Add DVDAuthor for DVD authoring and DVD subtitle images.'}</p>
       {pair.dvdReader === false && <p className="media-limited">For DVD extraction and complex menu previews, choose FFmpeg and FFprobe with dvdvideo support.</p>}
     </>}
     {pair && <details open={!external}>

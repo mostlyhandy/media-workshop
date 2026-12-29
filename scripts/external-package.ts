@@ -33,6 +33,8 @@ export function verifyExternal(app: string) {
   const resources = join(app, 'Contents/Resources');
   const licenses = join(resources, 'MediaToolLicenses');
   assert.ok(!existsSync(join(resources, 'runtime')), 'Unexpected bundled runtime');
+  assert.deepEqual(readdirSync(licenses, { recursive: true, encoding: 'utf8' }).sort(),
+    ['build', 'toolchain', 'manifest.json', ...files.map(notice)].sort());
   assert.deepEqual(JSON.parse(readFileSync(join(licenses, 'manifest.json'), 'utf8')), manifest());
   assert.equal(digest(join(app, 'Contents/Helpers/workshop-apple')), digest(apple));
   for (const file of files) {

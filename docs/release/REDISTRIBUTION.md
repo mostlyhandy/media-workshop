@@ -68,6 +68,8 @@ Replacing by rename avoids writing through a package-manager hard link. Reinstal
 
 Use a fresh, unsigned development build of the same version and a separate copy of that app. Keep the publisher's app intact. The following is a shorter compatibility experiment for the arm64 Chromium configuration in Electron 45.8.2. It uses the patched source directly and a separate static Opus build. Its compiler flags and exported symbols can differ from an official Electron build. Use the full upstream build for production.
 
+Use the archived Chromium fork. Its configure script disables the upstream Opus package lookup. The include path and final link below use the local Opus tree directly. Check the resulting dylib with `otool -L`. Expect only its own loader-relative name and the system library libSystem.B.dylib.
+
 Start in a new working directory with the three verified archives from the matching source download. Use the Mac compiler tools and a checkout path without spaces.
 
 ```sh
@@ -94,6 +96,7 @@ make -j3
 clang -dynamiclib -Wl,-install_name,@loader_path/libffmpeg.dylib -Wl,-all_load \
   libavformat/libavformat.a libavcodec/libavcodec.a libavutil/libavutil.a ../opus-1.6.1/.libs/libopus.a -o ../libffmpeg.dylib
 cd ..
+otool -L libffmpeg.dylib
 codesign --verify libffmpeg.dylib
 mkdir personal
 ditto "${UNSIGNED_APP:?Set the path to your own development app}" "personal/Media Workshop.app"

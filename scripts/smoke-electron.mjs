@@ -197,6 +197,17 @@ async function smoke() {
     await page.getByText('Movie tools ready', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
     assert.equal(await page.getByText('Check setup', { exact: true }).count(), 0);
+    assert.equal(await realpath(await app.evaluate(({ app }) => app.getPath('userData'))), await realpath(profile));
+    await page.getByRole('button', { name: 'New project', exact: true }).click();
+    await page.getByRole('navigation', { name: 'DVD authoring stages' }).getByRole('button', { name: /^Burn/ }).click();
+    await page.locator('.disc-readiness').getByText(/choose FFmpeg \+ DVD/).waitFor();
+    assert.ok(await page.locator('.disc-actions .primary').isDisabled());
+    await page.getByRole('button', { name: 'Projects', exact: true }).click();
+    await app.evaluate(({ dialog }) => {
+      dialog.showMessageBox = async (_owner, options) => ({ response: options.buttons[1] === 'Delete project' ? 1 : 0 });
+    });
+    await page.locator('.remove-project').click();
+    await page.locator('.remove-project').waitFor({ state: 'detached' });
     await page.getByRole('button', { name: 'Activity and media tools' }).click();
     assert.equal((await page.evaluate(() => window.discComposer.tools())).dvdauthor, false);
     await page.getByRole('button', { name: 'Advanced media tools' }).click();
