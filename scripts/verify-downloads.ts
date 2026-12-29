@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { verifySource } from './verify-source';
 import { createHash } from 'node:crypto';
 import { createReadStream, lstatSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { version } from '../package.json';
 
 // Offline rehearsal. Supply the protected workflow receipt and a separately
@@ -34,10 +34,5 @@ for (const [file, digest] of expected) {
   for await (const data of createReadStream(join(folder, file))) hash.update(data);
   assert.equal(hash.digest('hex'), digest, file);
 }
-const inputs = JSON.parse(execFileSync('/usr/bin/unzip', ['-p', resolve(folder, source), 'inputs.json'],
-  { encoding: 'utf8', maxBuffer: 64 * 1024 }));
-assert.equal(inputs.version, version);
-assert.equal(inputs.profile, 'standard');
-assert.equal(inputs.commit, receipt.appSha);
-assert.equal(inputs.unsignedArchiveSHA256, receipt.digest);
+await verifySource(join(folder, source), receipt.appSha, receipt.digest, version);
 console.log('Standard downloads match the signing record and reviewed source for ' + receipt.appSha);
