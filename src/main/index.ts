@@ -20,7 +20,7 @@ import { exportPackage, importPackage } from './packages';
 import { ProjectStore } from './storage';
 import { localFile, resolveTool, runExternalProbe, withCancellation, type Tool } from './tools';
 import { standardBuild, externalBuild } from './mediaProfile';
-import { externalMediaActive } from './externalMedia';
+import { currentMediaTools, externalMediaActive } from './externalMedia';
 import { openExternalMedia } from './externalMediaSettings';
 import { verifyIso } from './verifyIso';
 import { recentStore } from './recents';
@@ -558,6 +558,7 @@ function register(root: string, mediaTools?: Effect.Success<ReturnType<typeof op
     const available = Object.fromEntries(yield* Effect.forEach(tools, (tool) =>
       io(async () => [tool, !!(await resolveTool(tool))] as const, ValidationError), { concurrency: 4 },
     ));
+    if (externalBuild) available.dvdReader = currentMediaTools().current?.dvdReader === true;
     return { ...available, nativeIso: standardBuild, nativeSubpictures: standardBuild };
   }));
   handle('jobs', Effect.fn('IPC.jobs')(function* () {

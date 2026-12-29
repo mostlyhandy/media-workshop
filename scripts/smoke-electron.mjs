@@ -178,7 +178,7 @@ async function smoke() {
     await page.getByText('No tools selected', { exact: true }).waitFor();
     const initial = await page.evaluate(() => window.discComposer.tools());
     assert.ok(!initial.ffmpeg && !initial.ffprobe && !initial.dvdauthor);
-    await app.evaluate(({ dialog }, expected) => {
+    const approve = async paths => app.evaluate(({ dialog }, expected) => {
       dialog.showOpenDialog = async (_window, options) => ({
         canceled: false, filePaths: [expected[options.title === 'Choose FFmpeg' ? 0 : 2]],
       });
@@ -187,18 +187,31 @@ async function smoke() {
           !expected.every(path => options.detail.split('\n\n').includes(path))) throw new Error('Unexpected tool approval ' + JSON.stringify({ expected, options }));
         return { response: 1 };
       };
-    }, expected);
+    }, paths);
+    await approve(expected.slice(0, 2));
+    await page.getByRole('button', { name: 'FFmpeg only…' }).click();
+    await page.getByText('After restart', { exact: true }).waitFor();
+    await closeApplication();
+    await launch();
+    await page.getByRole('button', { name: 'Activity and media tools' }).click();
+    await page.getByText('Movie tools ready', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    assert.equal(await page.getByText('Check setup', { exact: true }).count(), 0);
+    await page.getByRole('button', { name: 'Activity and media tools' }).click();
+    assert.equal((await page.evaluate(() => window.discComposer.tools())).dvdauthor, false);
+    await page.getByRole('button', { name: 'Advanced media tools' }).click();
+    await approve(expected);
     await page.getByRole('button', { name: 'FFmpeg + DVD…' }).click();
     const alert = page.locator('.advanced-media [role="alert"]');
     await page.getByText('After restart', { exact: true }).or(alert).waitFor();
     assert.deepEqual(await alert.allTextContents(), []);
-    assert.equal(await page.evaluate(() => window.discComposer.externalMediaActive), false);
+    assert.equal((await page.evaluate(() => window.discComposer.tools())).dvdauthor, false);
     await closeApplication();
     await launch();
     await page.waitForFunction(() => window.discComposer?.externalMediaActive);
     const ready = await page.evaluate(() => window.discComposer.tools());
     assert.ok(ready.ffmpeg && ready.ffprobe && ready.dvdauthor && ready.nativeIso && ready.nativeSubpictures);
-    console.log('External setup, consent, restart and tool selection passed.');
+    console.log('External setup, consent, movie-only mode, restart and DVD selection passed.');
   }
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
   assert.equal(await realpath(await app.evaluate(({ app }) => app.getPath('userData'))), await realpath(profile));

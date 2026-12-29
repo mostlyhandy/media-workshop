@@ -113,6 +113,8 @@ export function MediaDesk({ choose, busy, attempt, reopen }: {
 }
 
 function requirements(tools: Record<string, boolean>) {
+  if (api.externalBuild) return tools.ffmpeg && tools.ffprobe ? []
+    : ['Choose FFmpeg in Advanced media tools, then quit and reopen the app.'];
   const missing: string[] = [];
   if (!tools.ffmpeg || !tools.ffprobe) missing.push('Install FFmpeg with ffprobe to open and convert videos.');
   if (!tools.dvdauthor || (!tools.nativeSubpictures && !tools.spumux)) missing.push('Install dvdauthor with spumux to build DVDs.');
@@ -128,7 +130,14 @@ export function Activity({ attempt, watch, openMediaTools }: { attempt: Attempt;
   const [latest, setLatest] = useState<Job | null>(null);
   const [missing, setMissing] = useState<string[]>();
   const [problem, setProblem] = useState('');
-  const check = () => void api.tools().then((tools) => setMissing(requirements(tools)),
+  const [optional, setOptional] = useState<string[]>([]);
+  const check = () => void api.tools().then((tools) => {
+    setMissing(requirements(tools));
+    setOptional(api.externalBuild ? [
+      ...(!tools.dvdauthor ? ['Choose FFmpeg + DVD for DVD authoring and VobSub images.'] : []),
+      ...(!tools.dvdReader ? ['DVD extraction and complex menu previews need dvdvideo support.'] : []),
+    ] : []);
+  },
     error => setMissing([message(error) || 'Could not check media tools. Try checking again.']));
   useEffect(check, []);
   useEffect(() => {
@@ -177,10 +186,10 @@ export function Activity({ attempt, watch, openMediaTools }: { attempt: Attempt;
     {visible && <Modal title="Activity" close={() => setVisible(false)}>
       <section className="setup-report">
         <div className="actions">
-          <strong>{!missing ? 'Checking media tools…' : missing.length ? 'Setup needed' : 'Media tools ready'}</strong>
+          <strong>{!missing ? 'Checking media tools…' : missing.length ? 'Setup needed' : optional.length ? 'Movie tools ready' : 'Media tools ready'}</strong>
           <button onClick={check}>Check again</button>
         </div>
-        {missing?.map((line) => <p key={line}>{line}</p>)}
+        {(missing?.length === 0 ? optional : missing)?.map((line) => <p key={line}>{line}</p>)}
         {api.externalMediaAvailable && <button onClick={() => { setVisible(false); openMediaTools(); }}>
           <Icon name="settings" /> Advanced media tools
         </button>}
