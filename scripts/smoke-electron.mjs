@@ -184,7 +184,7 @@ async function smoke() {
       });
       dialog.showMessageBox = async (_window, options) => {
         if (options.message !== 'Trust and run these media tools?' || options.defaultId !== 0 ||
-          !expected.every(path => options.detail.split('\\n\\n').includes(path))) throw new Error('Unexpected tool approval ' + JSON.stringify({ expected, options }));
+          !expected.every(path => options.detail.split('\n\n').includes(path))) throw new Error('Unexpected tool approval ' + JSON.stringify({ expected, options }));
         return { response: 1 };
       };
     }, expected);
