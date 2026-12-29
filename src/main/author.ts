@@ -74,7 +74,7 @@ const authorDisc = Effect.fn('DvdAuthoringService.build')(function* (
   proof = false,
 ) {
   if (standardBuild && project.settings.audio !== 'PCM')
-    return yield* new AuthoringError({ message: 'Choose PCM in Burn settings for Standard DVD authoring.' });
+    return yield* new AuthoringError({ message: 'Choose PCM in Burn settings for DVD authoring in this edition.' });
   const media = yield* MediaProbe;
   const menu = yield* MenuRendererService;
   return yield* withCancellation(Effect.scoped(Effect.gen(function* () {

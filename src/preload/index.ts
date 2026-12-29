@@ -37,6 +37,7 @@ const bridge: Bridge = {
   },
   macTitleBar: process.platform === 'darwin',
   appleVideo: process.platform === 'darwin',
+  externalBuild: process.argv.includes('--workshop-external'),
   standardBuild: process.argv.includes('--workshop-standard'),
   externalMediaActive: process.argv.includes('--workshop-external-active'),
   externalMediaAvailable: process.argv.includes('--workshop-external-available'),

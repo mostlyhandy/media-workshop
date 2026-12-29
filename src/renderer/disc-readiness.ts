@@ -35,7 +35,7 @@ function fixFor(project: Project, message: string, direct: boolean): Fix {
 export function discReadiness(project: Project, direct: boolean, available?: number, standard = false) {
   const problems: { message: string; fix: Fix }[] = [];
   if (standard && project.settings.audio !== 'PCM')
-    problems.push({ message: 'This project uses ' + project.settings.audio + '. Choose PCM in Burn settings to use Standard.', fix: { settings: true } });
+    problems.push({ message: 'This project uses ' + project.settings.audio + '. Choose PCM in Burn settings to use this edition.', fix: { settings: true } });
   const result = Result.try({
     try: () => direct && available ? projectDvd(project, available).plan : dvdPreflight(project),
     catch: (error) => error instanceof Error ? error.message : String(error),

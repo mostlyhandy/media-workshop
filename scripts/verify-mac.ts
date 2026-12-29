@@ -8,36 +8,42 @@ import { readProfile, standardTools } from '../src/main/mediaProfile';
 import { macMediaTools, packagedMacTool } from '../src/main/tools';
 import { checkHelper, digest, encoders, sources, standardSources } from './stage-mac-media';
 import { codecNames, verifyStandardCodecs } from './codec-inventory';
+import { verifyExternal } from './external-package';
 import { verifyPlayback } from './electron-media';
 import { macNotices } from './mac-notices';
 
+const external = process.argv.includes('--external');
 const standard = process.argv.includes('--standard');
-export const localApp = resolve('dist', standard ? 'standard' : process.argv.includes('--extended') ? 'extended' : '',
+export const localApp = resolve('dist', external ? 'external' : standard ? 'standard' : process.argv.includes('--extended') ? 'extended' : '',
   'mac-arm64/Media Workshop.app');
 
 export async function verifyMac(app: string) {
   const resources = join(app, 'Contents/Resources');
-  assert.equal(readProfile(resources), standard ? 'standard' : 'extended');
-  const helpers = standard ? standardTools : macMediaTools;
+  assert.equal(readProfile(resources), external ? 'external' : standard ? 'standard' : 'extended');
+  const helpers = external ? ['workshop-apple'] as const : standard ? standardTools : macMediaTools;
   macNotices(resources, 'verify');
   verifyPlayback(app);
   assert.deepEqual(readdirSync(join(app, 'Contents/Helpers')).sort(), [...helpers].sort());
-  for (const notice of [...(standard ? ['build/workshopdec.c', 'changes.txt',
-    'toolchain/COPYRIGHT-library.html', 'toolchain/Apache-2.0.txt', 'toolchain/MIT.txt', 'toolchain/compiler.txt'] :
-    ['cdrkit/COPYING', 'cdrtools/CDDL.Schily.txt', 'x264/COPYING']), 'ffmpeg/COPYING.GPLv2',
-    'ffmpeg/COPYING.LGPLv2.1', 'dvdauthor/COPYING', 'libdvdread/COPYING', 'libdvdnav/COPYING'])
-    assert.ok(readFileSync(join(resources, 'MediaToolLicenses', notice)).length, notice);
-  if (!standard) for (const notice of ['dvdauthor.txt', 'leptonica.txt', 'libpng.txt', 'tesseract.txt'])
-    assert.ok(readFileSync(join(resources, 'runtime/licenses', notice)).length, notice);
-  for (const [staged, packaged] of [
-    [standard ? 'out/mac-standard/licenses' : 'out/mac-media/licenses', 'MediaToolLicenses'],
-    ['out/mac-subtitles/licenses', 'runtime/licenses'],
-  ] as const) {
-    if (standard && packaged === 'runtime/licenses') continue;
-    for (const file of readdirSync(staged, { recursive: true, encoding: 'utf8' })) {
-      const source = join(staged, file);
-      if (statSync(source).isFile())
-        assert.ok(readFileSync(source).equals(readFileSync(join(resources, packaged, file))), 'Changed notice: ' + file);
+  if (external) verifyExternal(app);
+  else verifyHelperNotices(resources);
+  function verifyHelperNotices(resources: string) {
+    for (const notice of [...(standard ? ['build/workshopdec.c', 'changes.txt',
+      'toolchain/COPYRIGHT-library.html', 'toolchain/Apache-2.0.txt', 'toolchain/MIT.txt', 'toolchain/compiler.txt'] :
+      ['cdrkit/COPYING', 'cdrtools/CDDL.Schily.txt', 'x264/COPYING']), 'ffmpeg/COPYING.GPLv2',
+      'ffmpeg/COPYING.LGPLv2.1', 'dvdauthor/COPYING', 'libdvdread/COPYING', 'libdvdnav/COPYING'])
+      assert.ok(readFileSync(join(resources, 'MediaToolLicenses', notice)).length, notice);
+    if (!standard) for (const notice of ['dvdauthor.txt', 'leptonica.txt', 'libpng.txt', 'tesseract.txt'])
+      assert.ok(readFileSync(join(resources, 'runtime/licenses', notice)).length, notice);
+    for (const [staged, packaged] of [
+      [standard ? 'out/mac-standard/licenses' : 'out/mac-media/licenses', 'MediaToolLicenses'],
+      ['out/mac-subtitles/licenses', 'runtime/licenses'],
+    ] as const) {
+      if (standard && packaged === 'runtime/licenses') continue;
+      for (const file of readdirSync(staged, { recursive: true, encoding: 'utf8' })) {
+        const source = join(staged, file);
+        if (statSync(source).isFile())
+          assert.ok(readFileSync(source).equals(readFileSync(join(resources, packaged, file))), 'Changed notice: ' + file);
+      }
     }
   }
   const work = mkdtempSync(resolve('dist/verify-mac-'));
@@ -50,10 +56,12 @@ export async function verifyMac(app: string) {
   try {
     for (const tool of helpers) checkHelper(packagedMacTool(tool, resources)!);
     const runtime = join(resources, 'runtime');
-    if (standard) {
+    if (standard && !external) {
       assert.deepEqual(readdirSync(runtime), ['tools']);
       assert.deepEqual(readdirSync(join(runtime, 'tools')), ['spuunmux']);
       checkHelper(join(runtime, 'tools/spuunmux'));
+    }
+    if (standard || external) {
       assert.equal(JSON.parse(run('workshop-apple', ['capabilities']).toString()).visionEnglish, true);
       const frame = join(work, 'english.png');
       await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="680" height="130">' +
@@ -70,6 +78,10 @@ export async function verifyMac(app: string) {
       assert.match(languages, /^eng$/m);
     }
     assert.ok(readFileSync(join(resources, 'migrations/20250117000001_initial_schema.sql'), 'utf8').length);
+    if (external) {
+      console.log('Verified external edition helper, Vision OCR, playback, notices and absence of bundled media programs.');
+      return;
+    }
     const manifest = JSON.parse(readFileSync(join(resources, 'MediaToolLicenses/manifest.json'), 'utf8'));
     assert.equal(manifest.components.find((item: { name: string }) => item.name === 'libvpx')?.version,
       '1.17.0', 'Review libvpx-PATENTS against the new archive');

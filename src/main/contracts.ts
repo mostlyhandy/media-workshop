@@ -6,7 +6,7 @@ import { IpcContractError, ValidationError, failure } from './errors';
 
 type Studio = { [K in Exclude<keyof StudioBridge, 'changed'> as `studio:${K}`]: StudioBridge[K] };
 type IpcBridge = Studio & Omit<Bridge, 'studio' | 'desktop' | 'macTitleBar' | 'appleVideo' | 'dropMedia'
-  | 'standardBuild' | 'externalMediaActive' | 'externalMediaAvailable'> & { dropMedia(path: string): ReturnType<Bridge['dropMedia']> };
+  | 'externalBuild' | 'standardBuild' | 'externalMediaActive' | 'externalMediaAvailable'> & { dropMedia(path: string): ReturnType<Bridge['dropMedia']> };
 export type Channel = keyof IpcBridge;
 export type RequestArgs<Name extends Channel> = Parameters<IpcBridge[Name]>;
 export type Reply<Name extends Channel> = Awaited<ReturnType<IpcBridge[Name]>>;
@@ -34,7 +34,7 @@ export const requests = {
   'studio:reveal': Schema.Tuple([Path]),
   'studio:readText': Schema.Tuple([Path]),
   recentMedia: Empty,
-  mediaTools: Schema.Tuple([Schema.Literals(['status', 'choose', 'reset', 'cancel'])]),
+  mediaTools: Schema.Tuple([Schema.Literals(['status', 'choose', 'detect', 'chooseDvd', 'reset', 'cancel'])]),
   clearRecentMedia: Empty,
   activity: Empty,
   scanScenes: Schema.Tuple([ProjectSchema, Schema.String]),
