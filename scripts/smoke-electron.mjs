@@ -189,7 +189,9 @@ async function smoke() {
       };
     }, expected);
     await page.getByRole('button', { name: 'FFmpeg + DVD…' }).click();
-    await page.getByText('After restart', { exact: true }).waitFor();
+    const alert = page.locator('.advanced-media [role="alert"]');
+    await page.getByText('After restart', { exact: true }).or(alert).waitFor();
+    assert.deepEqual(await alert.allTextContents(), []);
     assert.equal(await page.evaluate(() => window.discComposer.externalMediaActive), false);
     await closeApplication();
     await launch();
