@@ -29,9 +29,13 @@ export function macNotices(resources: string, mode: 'stage' | 'verify') {
     assert.ok(bytes.length, 'Empty notice: ' + name);
     if (name === 'librsvg-components.txt' || name === 'sharp-versions.json')
       assert.equal(createHash('sha256').update(bytes).digest('hex'), name === 'librsvg-components.txt'
-        ? 'e2cc4ad1250d0122d45ca0297f7ccf71cf1b9751480a2f480ebb98d42b0d4087'
+        ? 'b9781cf1117966b098ce6e57acf1b6c08d0e71976ee10df96ac4a50f93db4f01'
         : 'd0211cc39f91a017b11f9fca1a963265d4a9be514c24a2d14f68a6034e5a9222',
       'Review the Apple Silicon image dependencies and their attribution');
+    if (name === 'libvpx-PATENTS')
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),
+        'cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c',
+        'Review the libvpx patent grant');
     // Pin all 33 reviewed sections. A tar symlink such as GLib's COPYING
     // can otherwise produce a non-empty aggregate with an empty license.
     if (name === 'native-components.txt')
@@ -44,13 +48,14 @@ export function macNotices(resources: string, mode: 'stage' | 'verify') {
       writeFileSync(path, bytes);
     } else assert.ok(bytes.equals(readFileSync(path)), 'Incorrect notice: ' + name);
   }
-  for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/release/REDISTRIBUTION.md'])
+  for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/release/REDISTRIBUTION.md',
+    'docs/release/STANDARD_RIGHTS.md'])
     include(name.split('/').pop()!, readFileSync(name));
   for (const name of ['LICENSE', 'LICENSES.chromium.html'])
     include('electron/' + name, readFileSync('node_modules/electron/dist/' + name));
   for (const name of [
     'GPL-3.0-only.txt', 'LGPL-3.0-only.txt', 'cgif-LICENSE', 'libnsgif-COPYING',
-    'libvips-LICENSE', 'native-components.txt', 'librsvg-components.txt', 'sharp-libvips.md',
+    'libvips-LICENSE', 'native-components.txt', 'librsvg-components.txt', 'sharp-libvips.md', 'libvpx-PATENTS',
     ...(readProfile(resources) === 'extended' ? ['tessdata-LICENSE'] : []),
   ])
     include(name, readFileSync(join('packaging/notices', name)));

@@ -47,11 +47,21 @@ export function verifyPlayback(app: string) {
   assert.equal(digest(path), library, 'Expected the reviewed unsigned Chromium playback library');
   const ffmpeg = koffi.load(path);
   try {
-    for (const type of ['decoder', 'encoder']) {
-      const find = ffmpeg.func('void *avcodec_find_' + type + '_by_name(const char *name)');
-      for (const name of ['aac', 'aac_fixed', 'h264', 'hevc', 'vvc', 'ac3', 'eac3', 'dca'])
-        assert.equal(find(name), null, 'Unexpected playback ' + type + ': ' + name);
+    // The pinned library exports the public iterator. The first AVCodec field is
+    // const char *name. Read it while the library is loaded, after the hash check.
+    const next = ffmpeg.func('void *av_codec_iterate(_Inout_ void **opaque)');
+    const isDecoder = ffmpeg.func('int av_codec_is_decoder(void *codec)');
+    const decoders = [];
+    const state = [null];
+    for (let codec = next(state); codec; codec = next(state)) {
+      const name = koffi.decode(codec, 'const char *');
+      assert.equal(isDecoder(codec), 1, 'Unexpected playback encoder: ' + name);
+      decoders.push(name);
     }
+    assert.deepEqual(decoders.sort(), [
+      'flac', 'libopus', 'mp3', 'pcm_alaw', 'pcm_f32le', 'pcm_mulaw', 'pcm_s16be', 'pcm_s16le',
+      'pcm_s24be', 'pcm_s24le', 'pcm_s32le', 'pcm_u8', 'vorbis',
+    ], 'Review Electron playback decoders');
   } finally {
     ffmpeg.unload();
   }

@@ -6,7 +6,24 @@ The inventory includes the full Apple Silicon build graph of librsvg-c after the
 
 158 registry packages supplied license files at their top level. In addition, selectors 0.40.0 uses the MPL-2.0 notice in its lib.rs with the standard MPL text included here. The MIT notice for mutants is from the [parent project at its declared revision](https://github.com/sourcefrog/cargo-mutants/blob/14011d08c42a7cd368698fe28f77eb4cd0b65bf0/LICENSE) and malloc_buf uses the [project license](https://github.com/SSheldon/malloc_buf/blob/master/LICENSE).
 
-Three packages from Steven Sheldon declare MIT in the original manifests but lack separate texts in the archives and upstream roots. The folders for block, objc-foundation and objc_id include the declarations and the same author's MIT notice from objc 0.2.7 as a reference. This is a fallback attribution for review, not a claim that each archive supplied that text. Verify the linked scope and attribution before binary delivery.
+The Apple Silicon producer compiled all three packages below. Their release manifests declare MIT and list Steven Sheldon as author. The archives contain no separate license text or copyright line. We include the full MIT terms below for each, using the text preserved from objc 0.2.7 by the same author. This is a distributor-supplied notice for the three packages. Contributor credits reflect the tagged source histories and make no claim about ownership.
+
+block 0.1.6 · Steven Sheldon, Corey Farwell and Josh Matthews
+https://github.com/SSheldon/rust-block/tree/47178790cfc9d4a8b092051d8b413b78bd31254a
+Archive SHA-256 0d8c1fef690941d3e7788d328517591fecc684c084084702d6ff1641e993699a
+
+objc-foundation 0.1.1 · Steven Sheldon and Rob.Gowin
+https://github.com/SSheldon/rust-objc-foundation/tree/0c157a59b7931430ed5ac7839381470b0c516d3c
+Archive SHA-256 1add1b659e36c9607c7aab864a76c7a4c2760cd0cd2e120f3fb8b952c7e22bf9
+
+objc_id 0.1.1 · Steven Sheldon
+https://github.com/SSheldon/rust-objc-id/tree/6527cdf28fef2b155c67c1681f548ecfd794003c
+Archive SHA-256 c92d4ddb4bd7b50d730c215ff871754d0da6b2178849f8a2a2ab69712d0c073b
+
+Sources, examples and manifests matched the tagged files. For objc_id, compare Cargo.toml.orig with the tag. The declaration below is the registry-normalized Cargo.toml.
+MIT text origin https://github.com/SSheldon/rust-objc/blob/858f92f7c11deb4cd95fe8c8b58ff8e1a6758f5e/LICENSE.txt
+Producer https://github.com/lovell/sharp-libvips/actions/runs/46152652527/job/141002614073
+All 164 package/version pairs in the librsvg compile log appear in the graph below. It also includes rustc_version and semver from the reconstructed graph.
 
 Resolved graph
 
@@ -1041,10 +1058,10 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------
-block-0.1.6/MIT-reference.txt
+block-0.1.6 (MIT)
 objc-0.2.7/LICENSE.txt
-objc-foundation-0.1.1/MIT-reference.txt
-objc_id-0.1.1/MIT-reference.txt
+objc-foundation-0.1.1 (MIT)
+objc_id-0.1.1 (MIT)
 
 MIT License
 
