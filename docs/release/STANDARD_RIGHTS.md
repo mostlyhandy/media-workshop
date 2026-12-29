@@ -16,6 +16,27 @@ The 0.1.0 beta 1 Standard package includes separate GPL media programs, an Elect
 
 The [DVD format and logo program](https://www.global.toshiba/ww/news/corporate/2000/04/pr1401.html) is a separate consideration. Keep compatibility descriptions factual. Do not claim certification, use a DVD logo or claim support for encrypted discs. Confirm the applicable format terms for authoring software before release.
 
+## Apple services and a free download
+
+[Apple’s SDK agreement §2.4](https://www.apple.com/legal/sla/docs/xcode.pdf#page=4) allows a compliant macOS app to be distributed directly without another written distribution agreement with Apple. [Section 2.11(E)](https://www.apple.com/legal/sla/docs/xcode.pdf#page=9) and the [Developer Program agreement §3.2](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) still address third-party rights, including patents. I found no provision in those sections extending an Apple codec license to this distributor.
+
+The [decoder adapter](../../native/video/workshopdec.c) parses headers with FFmpeg and reorders pictures. VideoToolbox decodes them. The [export settings](../../src/main/conversion-encoder.ts) disable software fallback. Keep both details in the product description when checking whether a separate download supplies a codec product.
+
+- **AVC.** The [current schedules](https://www.via-la.com/licensing-programs/avc-h-264/) distinguish software incorporated into the operating system at sale. Users install this app later. Determine whether the app contains a functioning codec under the applicable definition.
+- **HEVC.** [HEVC Advance](https://accessadvance.com/topic-what-do-we-license/) discusses software incorporating an encoder or decoder. The [2016 initiative](https://www.prnewswire.com/news-releases/hevc-advance-announces-royalty-free-hevc-software-300367212.html) described an exception for general-purpose CPU processing. A hardware-required export falls outside that example. Confirm applicability of any device payment or post-sale waiver and check VCL separately.
+- **AAC.** [Via](https://www.via-la.com/licensing-programs/aac/) describes an execution fee for a new license. Determine first whether the application is a separate covered product. Pricing for encoded content does not answer that question.
+
+No fee specific to this package was identified. No general exemption was established either. Neither notarization nor the price of the app resolves these questions.
+
+## A limited US pilot
+
+A restricted channel could narrow our own initial delivery while the [MPEG-2 video](https://www.via-la.com/licensing-programs/mpeg-2/) and [systems](https://www.via-la.com/licensing-programs/mpeg-2-systems/) programs list only Malaysia. Review where the product is made, hosted and supplied. An IP country identifies a connection, which can differ from the recipient’s location. This control cannot establish legal coverage, prevent forwarding or settle the other codecs and DVD format.
+
+1. Keep the origin private. A [public GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) exposes assets to repository readers even if the product page checks location. A prerelease flag does not restrict access. The app’s public update check would miss private pilot versions. Give pilot users manual replacement instructions through the approved channel.
+2. For online delivery, verify eligible recipients and check [request country at the edge](https://developers.cloudflare.com/workers/runtime-apis/request/) before serving any installer bytes, including ranges. Deny unknown countries, direct origin access, cache reuse and alternate hosts. Avoid public redirects. Check the file hashes from an allowed location and confirm denied requests receive no installer bytes.
+3. Supply the matching source and notices with equivalent access. Preserve access for existing recipients when installer distribution stops. Do not impose restrictions on recipients’ redistribution rights.
+4. With a strict zero-spend budget, prefer an approved direct handoff of all four [verified files](MAC_BETA.md) to an eligible tester. Each archive exceeds the [25 MiB static asset limit](https://developers.cloudflare.com/workers/platform/limits/). Private object storage such as R2 requires a [subscription](https://developers.cloudflare.com/r2/get-started/) and has [metered usage](https://developers.cloudflare.com/r2/pricing/) above the allowance. No pilot is open.
+
 ## What would close the review
 
 1. Record the distributor, countries, use cases, related products, unit counts, applicable terms and reasoning for each conclusion. Resolve whether the app supplies a codec product when the implementation is already on the device. A free price, a signed build and a successful test do not answer that question.
@@ -27,7 +48,7 @@ The [DVD format and logo program](https://www.global.toshiba/ww/news/corporate/2
 
 - **Public source.** Keep the source, build recipes and documentation available. The default Mostly Handy page offers a source build. Building locally leaves the choice of additional media tools with the user.
 - **Standard.** Keep the Apple-backed paths and DVD features. The [developer agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) and the operating system terms above do not give this review an explicit determination covering this application's API use. Document the downstream scope for each of AVC, HEVC and AAC before deciding on distribution. Neither a charge nor an exemption is established here.
-- **US pilot.** Via currently lists only Malaysia for both MPEG-2 portfolios. Limit any proposed US test to an independently controlled distribution channel with documented recipient and delivery scope. A public [GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) is visible to everyone with repository read access. A US-only label, prerelease flag or country check on the landing page leaves the underlying asset accessible. Do not use public release assets for a limited pilot. Preserve recipients’ rights under the applicable free software licenses. The other codec and format questions apply independently.
+- **US pilot.** Follow the [limited pilot plan](#a-limited-us-pilot) after review of all applicable paths.
 - **External.** This package omits the command-line FFmpeg, FFprobe, DVDAuthor and subtitle programs. It keeps Electron playback, sharp, the platform helper and original DVD navigation, subpicture and image writers. Review those components and their use of system services. A user's local FFmpeg may include software codecs or network protocols that Standard omits. Never market this edition as codec-free or bundle a separate installer for the missing tools without a new review.
 
 Record the approved edition, territories, channel and exact artifact hashes before launch. The [download checks](MAC_BETA.md) establish file identity. They cannot establish legal clearance.

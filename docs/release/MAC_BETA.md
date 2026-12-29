@@ -23,8 +23,21 @@ Follow [release readiness](RELEASE_READINESS.md) and the [Mostly Handy maintaine
 - Use a clean Mac without a development environment and the actual downloaded files. Verify the image, application signature and Gatekeeper, install from the DMG, open from Finder and repeat the same steps with the ZIP. Use a synthetic profile. Confirm the app works offline, test the update command on a live connection, then disconnect and check that a failed request is distinguishable from no updates. Repeat the project, export, cancel, reopen and subtitle tests. Confirm the application quits without leaving helper processes.
 - With a separate writer and disposable media, test write, verification and eject. Only erase a known expendable rewritable disc. Check Play All, chapters, subtitles, motion menus, aspect ratio and return to menu on a standalone player. Record media type, region, player and writer models, and failures.
 - Build the product page with `bun run build:site` and check it with `bun run smoke:site` using Playwright Chromium. This offline page points to source. The separate `bun run build:site --local` rehearsal writes to dist/preview and expects the files below in its downloads folder. Keep it private.
-- Rehearse both versions with `bun run smoke:site` and `bun run smoke:site:local`. For Standard, run `bun run verify:mac:downloads "$DOWNLOADS" "$SIGNING_RECEIPT" "$REVIEWED_SOURCE_SHA256"` against the staged files and again after anonymous download. Supply the protected workflow JSON and independently recorded source digest. Keep the signing receipt outside the download folder. This compares the exact file set, checksum list, binary and source hashes, acceptance statuses, source revision and unsigned input digest. Verify Apple signatures, tickets and the contents of the source archive separately.
+- Rehearse both versions with `bun run smoke:site` and `bun run smoke:site:local`. Run the download checks below before distribution and again on the files retrieved through the approved channel.
 - After a separate launch decision, verify the exact digest of each approved asset, use a prerelease for the beta and verify anonymous downloads. Update README and product links only after verification. Keep the source next to the downloads and test a manual update from the previous build. If a release fails, stop promotion, keep recovery evidence and fix forward.
+
+## Verify the Standard downloads
+
+Use a checkout containing the signed source commit in its Git history. Supply the protected signing receipt from outside the download directory and the independently reviewed source digest. Never take that digest from the downloads themselves. The first three arguments check the staged set. After verifying and copying the apps from each installer, pass both app paths to compare the installed notices as well.
+
+```sh
+bun run verify:mac:downloads "$DOWNLOADS" "$SIGNING_RECEIPT" "$REVIEWED_SOURCE_SHA256" \
+  "$DMG_COPY/Media Workshop.app" "$ZIP_COPY/Media Workshop.app"
+```
+
+The verifier checks both acceptance records, the exact file set and hashes. It streams the source ZIP, checks its internal inventory and compares the tracked file bytes against Git. It checks the unsigned input reference, media manifest, helper recipes, package inventory, dependency archives, both librsvg resolutions, producer coverage and reviewed supplemental notices. Keep the signed app’s original notices alongside the corrections in the source download.
+
+These checks do not validate Apple signatures, rebuild the software or decide whether the source is legally sufficient. Separately verify Gatekeeper and stapling, clone from the embedded Git bundle, compare the resulting tree and repeat the [rebuild and replacement checks](REDISTRIBUTION.md). Review changed dependencies before updating the verifier.
 
 Expected files for this candidate
 
