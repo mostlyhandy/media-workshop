@@ -242,7 +242,10 @@ export function Burn({ project, film, update, attempt, report }: StageProps) {
                   <p>Checking originals and DVD tools…</p>
                 ) : (
                   <>
-                    {!!missing?.length && <p className="warn">Install {missing.join(', ')} to continue.</p>}
+                    {!!missing?.length && <p className="warn">{api.externalBuild && missing.some(tool =>
+                      ['ffmpeg', 'ffprobe', 'dvdauthor'].includes(tool))
+                      ? 'Open Advanced media tools (⌘ K) and choose FFmpeg + DVD, then restart.'
+                      : 'Install ' + missing.join(', ') + ' to continue.'}</p>}
                     {problems.map(({ message, fix }, index) => (
                       <div key={index} className="actions">
                         <span className="warn">{message}</span>
