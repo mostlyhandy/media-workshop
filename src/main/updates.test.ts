@@ -37,3 +37,13 @@ it('requests only public release metadata and distinguishes a failed check from 
     expect.objectContaining({ credentials: 'omit', redirect: 'error' }));
   await expect(checkForUpdates('0.1.0', async () => new Response('', { status: 403 }))).rejects.toThrow('403');
 });
+
+it('keeps Standard and External downloads separate on the same releases page', () => {
+  const standard = release('1.0.0');
+  const external = release('2.0.0');
+  external.assets[0]!.name = 'Media-Workshop-External-2.0.0-arm64.dmg';
+  expect(selectUpdate('0.1.0', [standard], true).status).toBe('empty');
+  expect(selectUpdate('0.1.0', [external]).status).toBe('empty');
+  expect(selectUpdate('0.1.0', [standard, external], true)).toMatchObject({ version: '2.0.0' });
+  expect(selectUpdate('0.1.0', [standard, external])).toMatchObject({ version: '1.0.0' });
+});
