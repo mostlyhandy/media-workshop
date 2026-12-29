@@ -1,0 +1,132 @@
+{
+  "protocol_version": 1,
+  "limits": {
+    "max_request_bytes": 10485760,
+    "max_response_bytes": 10485760,
+    "max_frame_bytes": 26214400,
+    "max_frame_pixels": 8294400,
+    "max_operation_id_length": 128
+  },
+  "ocr_policy": {
+    "confidence_threshold": 0.8,
+    "default_primary_order": ["paddleocr", "tesseract", "easyocr", "trocr"],
+    "escalation_order_by_primary": {
+      "tesseract": ["paddleocr", "trocr", "easyocr"],
+      "paddleocr": ["trocr", "easyocr", "tesseract"],
+      "easyocr": ["paddleocr", "trocr", "tesseract"],
+      "trocr": ["paddleocr", "easyocr", "tesseract"]
+    }
+  },
+  "methods": [
+    {
+      "name": "ping",
+      "allowed_params": [],
+      "required_params": [],
+      "operation": false
+    },
+    {
+      "name": "shutdown",
+      "allowed_params": [],
+      "required_params": [],
+      "operation": false
+    },
+    {
+      "name": "worker.capabilities",
+      "allowed_params": [],
+      "required_params": [],
+      "operation": false
+    },
+    {
+      "name": "worker.heartbeat",
+      "allowed_params": [],
+      "required_params": [],
+      "operation": false
+    },
+    {
+      "name": "worker.cancel",
+      "allowed_params": ["operation_id"],
+      "required_params": ["operation_id"],
+      "operation": false
+    },
+    {
+      "name": "ocr.process",
+      "allowed_params": [
+        "operation_id",
+        "image_path",
+        "engine",
+        "language"
+      ],
+      "required_params": ["operation_id", "image_path", "engine", "language"],
+      "operation": true
+    }
+  ],
+  "engines": [
+    {
+      "engine": "tesseract",
+      "label": "Tesseract",
+      "description": "CPU OCR backed by the packaged Tesseract binary and installed language data",
+      "language_aliases": {
+        "en": "eng",
+        "es": "spa",
+        "fr": "fra",
+        "de": "deu",
+        "it": "ita",
+        "pt": "por",
+        "ru": "rus",
+        "ja": "jpn",
+        "zh": "chi_sim",
+        "zh-cn": "chi_sim",
+        "zh-tw": "chi_tra",
+        "ko": "kor",
+        "ar": "ara",
+        "nl": "nld",
+        "pl": "pol",
+        "sv": "swe"
+      },
+      "gpu_accelerated": false,
+      "default_engine": true,
+      "recommended_use": "Use as the system-engine baseline when its requested tessdata is available.",
+      "python_modules": ["pytesseract"],
+      "binary": "tesseract"
+    },
+    {
+      "engine": "paddleocr",
+      "label": "PaddleOCR",
+      "description": "Local PP-OCRv6 adapter gated by checksummed model assets",
+      "language_aliases": {
+        "en": "eng"
+      },
+      "gpu_accelerated": true,
+      "default_engine": false,
+      "recommended_use": "Keep optional until representative subtitle fixtures justify its policy position.",
+      "python_modules": ["paddleocr"],
+      "binary": null
+    },
+    {
+      "engine": "easyocr",
+      "label": "EasyOCR",
+      "description": "Local EasyOCR adapter gated by checksummed model assets",
+      "language_aliases": {
+        "en": "eng"
+      },
+      "gpu_accelerated": true,
+      "default_engine": false,
+      "recommended_use": "Keep optional until representative subtitle fixtures justify its policy position.",
+      "python_modules": ["easyocr"],
+      "binary": null
+    },
+    {
+      "engine": "trocr",
+      "label": "TrOCR",
+      "description": "Local transformer OCR adapter for the declared English model asset",
+      "language_aliases": {
+        "en": "eng"
+      },
+      "gpu_accelerated": true,
+      "default_engine": false,
+      "recommended_use": "Keep optional until representative subtitle fixtures justify its policy position.",
+      "python_modules": ["transformers", "torch"],
+      "binary": null
+    }
+  ]
+}

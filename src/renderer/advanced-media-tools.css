@@ -1,0 +1,31 @@
+.advanced-media {
+  display: grid;
+  gap: 1.15em;
+  padding: 1.4em;
+  grid-template-columns: minmax(0, 1fr);
+}
+.advanced-media p { color: var(--muted); line-height: 1.5 }
+.advanced-media [role="alert"] { color: var(--danger) }
+.advanced-media .media-pair {
+  padding: 1em;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: .9em;
+}
+.advanced-media .media-pair + .media-pair { margin-top: .5em }
+.advanced-media .media-pair > div:first-child,
+.advanced-media .media-controls { display: flex; align-items: center; gap: .6em; flex-wrap: wrap }
+.advanced-media .media-pair .glyph { color: var(--accent) }
+.advanced-media .media-pair span { margin-left: auto; color: var(--muted); font-size: .9em }
+.advanced-media .media-paths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5em;
+  margin-top: .7em;
+  font: 12px/1.5 'Geist Mono', monospace;
+  user-select: text;
+  white-space: pre-wrap;
+}
+.advanced-media .media-restart { color: var(--accent); margin: .7em 0 0 }
+.advanced-media .media-controls { justify-content: flex-end }
+.advanced-media .media-controls [role="status"] { margin-right: auto }

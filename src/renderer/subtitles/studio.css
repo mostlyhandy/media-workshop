@@ -1,0 +1,287 @@
+.subtitle-studio {
+  --ss-gap: clamp(14px, 1.45vw, 22px);
+  --ss-pad: clamp(20px, 2.5vw, 38px);
+  --ss-radius: clamp(16px, 1.6vw, 23px);
+  max-width: 1330px;
+  margin-inline: auto;
+  padding: clamp(18px, 2.4vw, 36px) 4% 3rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  container: studio / inline-size;
+}
+.subtitle-studio [hidden], .subtitle-studio fieldset[hidden] { display: none }
+.subtitle-studio :where(fieldset, section, article, form, div, p) { min-width: 0 }
+.subtitle-studio .ss-row,
+.subtitle-studio .ss-checks,
+.subtitle-studio .ss-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.subtitle-studio .ss-row { justify-content: space-between }
+.subtitle-studio .ss-header { margin-bottom: var(--ss-gap) }
+.subtitle-studio h1 { font-size: clamp(30px, 3vw, 44px) }
+.subtitle-studio .ss-tools { gap: 3px }
+.subtitle-studio button.ss-quiet {
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  background: transparent;
+  padding-inline: .68em;
+}
+.subtitle-studio button.ss-quiet:hover:enabled { background: var(--hover); color: var(--ink) }
+.subtitle-studio .ss-tools button:last-child { margin-left: 8px }
+.subtitle-studio .ss-tools button[aria-pressed=true] { background: var(--accent-bg); color: var(--accent) }
+.subtitle-studio .ss-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  background: var(--orange);
+  color: #251407;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.subtitle-studio .ss-workflows {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  padding: 5px;
+  gap: 3px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  margin-bottom: var(--ss-gap);
+  border-radius: 16px;
+}
+.subtitle-studio .ss-workflows button {
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  min-height: 48px;
+  padding: 8px 0;
+  white-space: nowrap;
+  gap: .5em;
+  font-weight: 550;
+}
+.subtitle-studio .ss-workflows .glyph { width: 20px; height: 20px }
+.subtitle-studio .ss-workflows button:hover { background: var(--hover); color: var(--ink) }
+.subtitle-studio .ss-workflows button[aria-pressed=true] {
+  background: var(--panel);
+  box-shadow: 0 1px 4px #25140720, 0 0 0 1px #25140708;
+  color: var(--ink);
+}
+.subtitle-studio .ss-workflows button[aria-pressed=true] .glyph { color: var(--accent); stroke-width: 2.2 }
+.subtitle-studio .ss-stack { display: flex; flex-direction: column; gap: var(--ss-gap) }
+.subtitle-studio .ss-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--ss-radius);
+  box-shadow: 0 2px 4px #1e100506, 0 8px 22px #1e100504;
+}
+.subtitle-studio .ss-workflow {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  min-height: clamp(380px, 40vw, 490px);
+}
+.subtitle-studio .ss-source {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ss-gap);
+  padding: var(--ss-pad);
+  border-radius: calc(var(--ss-radius) - 1px) 0 0 calc(var(--ss-radius) - 1px);
+  background: radial-gradient(ellipse at 45% 5%, #6c5040, transparent 72%),
+    repeating-linear-gradient(110deg, #ffffff04 0 1px, transparent 1px 3px), #292521;
+  color: #fffaf3;
+}
+.subtitle-studio .ss-still {
+  width: 100%;
+  max-width: 322px;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 1px 0 #fff3, 0 10px 22px #150d0960;
+  margin-bottom: 6px;
+}
+.subtitle-studio .ss-source-copy { max-width: 100% }
+.subtitle-studio .ss-source h2 { font-size: clamp(24px, 2.25vw, 34px); letter-spacing: -.05em; text-wrap: balance }
+.subtitle-studio .ss-source p { margin-top: .58em; color: #e2d8cd; text-wrap: pretty }
+.subtitle-studio .ss-source-name { display: flex; align-items: center; gap: 8px; color: #f6ddc5; margin-top: 1em }
+.subtitle-studio .ss-source-name .glyph { color: #ffa66e }
+.subtitle-studio .ss-choose { min-height: 40px; padding-inline: 1.15em }
+.subtitle-studio .ss-choose.primary { margin-top: auto }
+.subtitle-studio .ss-source button:not(.primary) {
+  color: #fffbf6;
+  background: #ffffff0f;
+  border: 1px solid #ffffff30;
+}
+.subtitle-studio .ss-source button:not(.primary):hover { background: #ffffff26 }
+.subtitle-studio .ss-source :focus-visible { outline-color: #ffa66e }
+.subtitle-studio .ss-probe { width: 100%; border-top: 1px solid #ffffff24; padding-top: 6px }
+.subtitle-studio .ss-probe .ss-error { color: #ffbfad; margin-block: 8px }
+.subtitle-studio .ss-tracks { display: grid; gap: 6px; margin-top: 8px; max-height: 38vh; overflow-y: auto; padding: 4px }
+.subtitle-studio .ss-tracks button {
+  font-size: 13px;
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 9px;
+}
+.subtitle-studio .ss-tracks b { font-family: 'Geist Mono', monospace; font-weight: 500 }
+.subtitle-studio .ss-source .ss-tracks button[aria-pressed=true] { color: #ffcca4; background: #ff832526; border-color: #ffa36f }
+.subtitle-studio .ss-options, .subtitle-studio .ss-page { padding: var(--ss-pad) }
+.subtitle-studio .ss-options { justify-content: center }
+.subtitle-studio .ss-options h3, .subtitle-studio .ss-page h3 { font-size: 1.24rem }
+.subtitle-studio .ss-output-heading:not(:first-child) { border-top: 1px solid var(--line); padding-top: var(--ss-gap) }
+.subtitle-studio .ss-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.subtitle-studio .ss-fields > label:not(.ss-field) { min-height: 34px }
+.subtitle-studio .ss-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px }
+.subtitle-studio .ss-field > span { font-weight: 540; font-size: 13px; color: var(--muted) }
+.subtitle-studio .ss-field :is(input, select), .subtitle-studio .ss-file-choice {
+  width: 100%;
+  max-width: none;
+  background-color: color-mix(in srgb, var(--panel) 30%, var(--raised));
+  min-height: 38px;
+}
+.subtitle-studio .ss-field select:hover { background-color: var(--hover) }
+.subtitle-studio fieldset:disabled { opacity: .58 }
+.subtitle-studio .ss-field input[type=range] { margin: 0 }
+.subtitle-studio .ss-file-choice {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 3px 3px .85em;
+  border-radius: .72em;
+  border: 1px solid var(--line);
+}
+.subtitle-studio .ss-file-choice > span { flex: 1 }
+.subtitle-studio .ss-file-choice button { flex: none; min-height: 30px; font-size: 13px; border-radius: .56em }
+.subtitle-studio .ss-truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.subtitle-studio .ss-note { color: var(--muted); font-size: 13px }
+.subtitle-studio .ss-options > .ss-note { margin-top: -6px }
+.subtitle-studio .ss-track {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 14px;
+}
+.subtitle-studio .ss-track .ss-row { flex-wrap: nowrap }
+.subtitle-studio .ss-track .ss-row button:last-child:not(:first-child) { flex: none }
+.subtitle-studio summary { color: var(--accent); width: fit-content; padding-block: 4px }
+.subtitle-studio summary::marker { color: currentColor }
+.subtitle-studio details[open] summary { margin-bottom: 10px }
+.subtitle-studio .ss-scan-list li { padding-block: 12px; border-bottom: 1px solid var(--line) }
+.subtitle-studio .ss-scan-list .glyph { color: var(--good); margin-right: 10px }
+.subtitle-studio .ss-submit { padding-top: var(--ss-gap); margin-top: auto; border-top: 1px solid var(--line) }
+.subtitle-studio .ss-submit button { min-height: 40px }
+.subtitle-studio .ss-submit button.primary { padding-inline: 1.32em }
+.subtitle-studio .ss-error {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  padding: 10px;
+  border-radius: 10px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+  white-space: pre-line;
+}
+.subtitle-studio > .ss-error { margin-bottom: var(--ss-gap) }
+.subtitle-studio .ss-error button { margin-left: auto; flex: none }
+.subtitle-studio .ss-latest {
+  margin-top: var(--ss-gap);
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  text-align: left;
+  gap: 12px;
+  padding: 12px;
+}
+.subtitle-studio .ss-latest:hover { background: var(--hover) }
+.subtitle-studio .ss-latest .ss-truncate { flex: 1; font-weight: 400; color: var(--muted) }
+.subtitle-studio [data-status], .subtitle-studio [data-level] { white-space: nowrap; color: var(--muted) }
+.subtitle-studio [data-status=running] { color: var(--accent) }
+.subtitle-studio [data-status=completed] { color: var(--good) }
+.subtitle-studio [data-status=failed], .subtitle-studio [data-level=error] { color: var(--danger) }
+.subtitle-studio [data-level=warning] { color: var(--warn) }
+.subtitle-studio .ss-page h2 { font-size: clamp(20px, 2vw, 28px) }
+.subtitle-studio .ss-page > .ss-row:first-child { margin-bottom: 6px }
+.subtitle-studio .ss-page .ss-checks { gap: 6px }
+.subtitle-studio .ss-page .ss-checks :is(button, input, select) { font-size: 13px }
+.subtitle-studio .ss-page input[type=search] { width: clamp(150px, 17vw, 220px) }
+.subtitle-studio .ss-page pre, .subtitle-studio .ss-phase { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto }
+.subtitle-studio .ss-page progress { width: 100%; height: 8px; accent-color: var(--orange) }
+.subtitle-studio .ss-page :is(td, th) { padding: 9px; font-size: 13px }
+.subtitle-studio .ss-page td:first-child { white-space: nowrap; color: var(--muted) }
+.subtitle-studio .ss-page td:last-child { white-space: pre-wrap; font-family: 'Geist Mono', monospace }
+.subtitle-studio .ss-empty { padding: 5vh 0; text-align: center; color: var(--muted) }
+.subtitle-studio .ss-preferences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ss-pad) }
+.subtitle-studio .ss-preferences > div:last-child { border-left: 1px solid var(--line); padding-left: var(--ss-pad) }
+.subtitle-studio .ss-jobs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 14px }
+.subtitle-studio .ss-job {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 12% 24% 120px auto;
+  gap: 12px;
+  padding: 13px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.subtitle-studio .ss-job:hover { background: var(--raised) }
+.subtitle-studio .ss-job[aria-pressed=true] { background: var(--accent-bg) }
+.subtitle-studio .ss-job [data-status] { text-align: right }
+.subtitle-studio .ss-meta { margin-top: calc(-1 * var(--ss-gap)); color: var(--muted) }
+.subtitle-studio .ss-meta summary { color: inherit }
+.subtitle-studio .ss-meta p { padding-block: 2px }
+.subtitle-studio .ss-output { border-top: 1px solid var(--line); padding-top: 14px }
+.subtitle-studio .ss-output + .ss-output, .subtitle-studio .ss-row + .ss-output { margin-top: 12px }
+.subtitle-studio .ss-output .ss-row + .ss-row { margin-top: 8px }
+.subtitle-studio .ss-output-info { flex: 1 1 210px }
+.subtitle-studio .ss-output-info p { margin-top: 2px }
+.subtitle-studio .ss-score { display: flex; align-items: center; gap: .9em; flex-wrap: wrap }
+.subtitle-studio .ss-score strong { font-size: 1.6em; letter-spacing: -.04em; color: var(--accent) }
+.subtitle-studio .ss-report { overflow-y: auto; max-height: 44vh; padding: 4px }
+.subtitle-studio .ss-report > div { padding: 10px 0; border-top: 1px solid var(--line) }
+.subtitle-studio .ss-report .ss-note { display: block; margin-block: 3px }
+.subtitle-studio .ss-report p { white-space: pre-line }
+
+@container studio (max-width: 875px) {
+  .subtitle-studio .ss-workflows button { flex-direction: column; font-size: 13px; gap: 4px; padding: 7px 0 }
+  .subtitle-studio .ss-workflows .glyph { width: 18px; height: 18px }
+  .subtitle-studio .ss-job { grid-template-columns: auto minmax(0, 1fr) 14% 112px auto }
+  .subtitle-studio .ss-job .ss-note { display: none }
+  .subtitle-studio .ss-preferences { grid-template-columns: minmax(0, 1fr) }
+  .subtitle-studio .ss-preferences > div:last-child { padding: var(--ss-gap) 0 0; border: 0; border-top: 1px solid var(--line) }
+}
+@media (max-width: 880px), (max-height: 670px) {
+  .subtitle-studio { --ss-pad: 18px; --ss-gap: 12px; padding: 14px 3% 24px }
+  .subtitle-studio .ss-tools { font-size: 13px; gap: 0 }
+  .subtitle-studio .ss-workflow { min-height: 320px }
+}
+@media (max-height: 670px) {
+  .subtitle-studio { --ss-gap: 10px; padding-top: 10px }
+  .subtitle-studio h1 { font-size: 28px }
+  .subtitle-studio .ss-still { max-width: 234px; margin-bottom: 0 }
+  .subtitle-studio .ss-source h2 { font-size: 24px }
+  .subtitle-studio .ss-field :is(input, select), .subtitle-studio .ss-submit button, .subtitle-studio .ss-choose { min-height: 34px }
+}
+@container studio (max-width: 655px) {
+  .subtitle-studio .ss-workflows { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .subtitle-studio .ss-workflows button { flex-direction: row; min-height: 34px }
+  .subtitle-studio .ss-workflow { grid-template-columns: minmax(0, 1fr) }
+  .subtitle-studio .ss-source { border-radius: var(--ss-radius) var(--ss-radius) 0 0 }
+  .subtitle-studio .ss-still { display: none }
+  .subtitle-studio .ss-job { grid-template-columns: auto minmax(0, 1fr) auto auto }
+  .subtitle-studio .ss-job > span:nth-child(3) { display: none }
+}

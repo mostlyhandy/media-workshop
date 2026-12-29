@@ -1,0 +1,274 @@
+.studio-start {
+  width: min(100%, clamp(460px, calc((100vh - 245px) * 1.33), 980px));
+  margin: auto;
+}
+.studio-start .studio-head,
+.studio-start .start-art > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio-start .studio-head {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.studio-start .start-art {
+  display: block;
+  position: relative;
+  border: 0;
+  padding: 0;
+  width: 100%;
+}
+.studio-start .start-art > span {
+  position: absolute;
+  bottom: 7%;
+  right: 5%;
+  background: var(--orange);
+  padding: 0.9em 1.2em;
+  border-radius: 1em;
+  color: #24160c;
+  font-weight: 620;
+  box-shadow: 0 2px 6px #140b0722;
+}
+.studio-start p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.artboard {
+  background: #2a2019;
+}
+.menu-editor .artboard {
+  width: 100%;
+  border-radius: 3px;
+  user-select: none;
+}
+.artboard :is(img, video, .hero-art, .art-background, .print) {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.artboard .hero-art {
+  z-index: -2;
+}
+.artboard img.studio-vector {
+  object-fit: fill;
+}
+.studio-layer,
+.photo-mount,
+.studio-vector,
+.artboard .art-button > img,
+.studio-layer > button.art-element,
+.studio-layer > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.studio-layer {
+  right: auto;
+  bottom: auto;
+}
+.studio-layer > input {
+  z-index: 1;
+  max-height: 54px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 17px !important;
+  text-align: center;
+}
+.artboard .art-element {
+  display: block;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+  line-height: 1.12;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  letter-spacing: normal;
+  text-align: left;
+  touch-action: none;
+}
+.artboard .art-button {
+  border-style: solid;
+  overflow: hidden;
+  text-align: center;
+}
+.artboard .art-button > span {
+  position: relative;
+}
+.artboard .art-button > span.sr-only {
+  position: absolute;
+}
+.artboard .art-copy {
+  white-space: nowrap;
+}
+.artboard .art-heading {
+  white-space: nowrap;
+}
+.artboard .art-photo,
+.artboard .print {
+  overflow: visible;
+}
+.artboard .photo-mount > img,
+.artboard .photo-mount > video {
+  position: relative;
+}
+.mount-tape {
+  position: absolute;
+  left: 32%;
+  width: 36%;
+  background: #edce91de;
+}
+.artboard.editing button.art-element {
+  cursor: move;
+}
+.artboard button.art-element:hover,
+.artboard button.art-element:focus-visible,
+.artboard .art-selected {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px #fff8;
+}
+.dvd-highlight {
+  position: absolute;
+  pointer-events: none;
+  z-index: 999;
+  border: max(2px, .41667cqw) solid;
+}
+.artboard .resize-corner {
+  position: absolute;
+  inset: auto -7px -7px auto;
+  width: 15px;
+  height: 15px;
+  background: #fff;
+  border: 2px solid #fa641a;
+  border-radius: 5px;
+  min-height: 0;
+  padding: 0;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.safe-margin,
+.snap-h,
+.snap-v {
+  position: absolute;
+  inset: 5%;
+  border: 1px dashed white;
+  box-shadow: 0 0 0 1px #0004;
+  z-index: 999;
+  pointer-events: none;
+}
+.snap-h {
+  inset: 50% 0 auto;
+  border: 0;
+  border-top: 1px solid #ffd763;
+  box-shadow: 0 1px #32160290;
+}
+.snap-v {
+  inset: 0 auto 0 50%;
+  border: 0;
+  border-left: 1px solid #ffd763;
+  box-shadow: 1px 0 #32160290;
+}
+
+.menu-entrance {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: 998;
+}
+.menu-entrance span {
+  flex: 1;
+}
+
+/* A flush picture tube and a separate, tactile jog wheel. Crop the live
+   artwork and its hotspots together when simulating television overscan. */
+.theater .menu-stage {
+  background: #241e1a;
+  box-shadow: inset 0 0 0 3px #423933, inset 0 2px 12px #0b0706cc;
+  overflow: hidden;
+}
+.menu-stage[data-overscan='true'] .artboard {
+  clip-path: inset(5%);
+  transform: scale(1.111111);
+}
+.remote-window {
+  min-width: 0;
+  width: 100%;
+  border-radius: 7px;
+  box-shadow: inset 0 2px 5px #100b0766, 0 1px #fff3;
+  background: #332821;
+  color: #ffcb78;
+  line-height: 1.35;
+  padding: 7px 10px;
+  text-align: center;
+}
+.remote-window > * {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.remote-window span {
+  font-size: 12px;
+  color: #e2c6a4;
+}
+.theater .directions {
+  background: radial-gradient(circle, #211914 0 25%, #3e342d 26%, #544a42 57%, #29211b 74%);
+  box-shadow: inset 0 2px 2px #fff3, 0 2px 0 #1f1711, 0 4px 6px #251a1338;
+}
+.theater .directions button {
+  color: #fff7e8;
+  font-weight: 650;
+}
+.theater .directions button:not(:last-child):hover:enabled {
+  background: #fff2;
+}
+.theater .directions button:last-child {
+  background: #ffb054;
+  color: #321a0c;
+  box-shadow: inset 0 2px 2px #fff6, 0 2px 3px #110904;
+}
+.theater .directions button:active,
+.theater .directions button[data-pressed='true'] {
+  transform: translateY(2px);
+  box-shadow: inset 0 3px 5px #29130c88;
+}
+.theater .directions button:focus-visible {
+  outline-color: #fff2d9;
+}
+.theater .overscan-key[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+@media (min-width: 751px) {
+  .theater .remote {
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 11px;
+    padding: 12px 16px;
+  }
+}
+@media (min-width: 751px) and (max-height: 650px) {
+  .theater .remote {
+    gap: 6px;
+    padding-block: 6px;
+  }
+  .theater .remote label {
+    display: flex;
+  }
+  .theater .directions {
+    grid-template-columns: repeat(3, 42px);
+  }
+  .theater .directions button {
+    width: 42px;
+    min-height: 42px;
+  }
+}
+@media (max-width: 750px) {
+  .remote-window {
+    max-width: 175px;
+  }
+}

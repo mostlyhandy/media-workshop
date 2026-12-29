@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "model_root_env": "NVC_OCR_MODEL_DIR",
+  "offline_environment": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "HF_DATASETS_OFFLINE": "1"
+  },
+  "engines": {
+    "tesseract": {
+      "asset_policy": "system",
+      "version": "installed",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/tesseract-ocr/tesseract",
+      "memory_mb": 100,
+      "supported_languages": [
+        "eng",
+        "spa",
+        "fra",
+        "deu",
+        "ita",
+        "por",
+        "rus",
+        "jpn",
+        "chi_sim",
+        "chi_tra",
+        "ara",
+        "kor",
+        "nld",
+        "pol",
+        "swe"
+      ],
+      "notes": "Tesseract language data is discovered from the installed tesseract binary."
+    },
+    "paddleocr": {
+      "asset_policy": "local_required",
+      "version": "ppocrv6",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/PaddlePaddle/PaddleOCR",
+      "memory_mb": 512,
+      "supported_languages": [
+        "eng"
+      ],
+      "runtime_language_codes": {
+        "eng": "en"
+      },
+      "assets": [
+        {
+          "name": "detector",
+          "relative_path": "paddleocr/ppocrv6/det",
+          "source_url": "https://github.com/PaddlePaddle/PaddleOCR",
+          "revision": "PaddleOCR 3.7.0 / PP-OCRv6",
+          "checksum_algorithm": "sha256",
+          "required_files": ["inference.json", "inference.pdiparams"],
+          "checksum": null
+        },
+        {
+          "name": "recognizer",
+          "relative_path": "paddleocr/ppocrv6/rec",
+          "source_url": "https://github.com/PaddlePaddle/PaddleOCR",
+          "revision": "PaddleOCR 3.7.0 / PP-OCRv6",
+          "checksum_algorithm": "sha256",
+          "required_files": ["inference.json", "inference.pdiparams"],
+          "checksum": null
+        },
+        {
+          "name": "classifier",
+          "relative_path": "paddleocr/ppocrv6/cls",
+          "source_url": "https://github.com/PaddlePaddle/PaddleOCR",
+          "revision": "PaddleOCR 3.7.0 / PP-OCRv6",
+          "checksum_algorithm": "sha256",
+          "required_files": ["inference.json", "inference.pdiparams"],
+          "checksum": null,
+          "optional": true
+        }
+      ]
+    },
+    "easyocr": {
+      "asset_policy": "local_required",
+      "version": "pinned-local",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/JaidedAI/EasyOCR",
+      "memory_mb": 700,
+      "supported_languages": [
+        "eng"
+      ],
+      "runtime_language_codes": {
+        "eng": "en"
+      },
+      "assets": [
+        {
+          "name": "model_storage",
+          "relative_path": "easyocr/models",
+          "source_url": "https://github.com/JaidedAI/EasyOCR",
+          "revision": "pinned local EasyOCR model store",
+          "checksum_algorithm": "sha256",
+          "required_files": ["craft_mlt_25k.pth", "english_g2.pth"],
+          "checksum": null
+        }
+      ]
+    },
+    "trocr": {
+      "asset_policy": "local_required",
+      "version": "microsoft/trocr-base-printed",
+      "license": "MIT",
+      "source_url": "https://huggingface.co/microsoft/trocr-base-printed",
+      "memory_mb": 1024,
+      "supported_languages": ["eng"],
+      "assets": [
+        {
+          "name": "model",
+          "relative_path": "trocr/base-printed",
+          "source_url": "https://huggingface.co/microsoft/trocr-base-printed",
+          "revision": "microsoft/trocr-base-printed",
+          "checksum_algorithm": "sha256",
+          "required_files": ["config.json", "preprocessor_config.json", "tokenizer_config.json"],
+          "checksum": null
+        }
+      ]
+    }
+  }
+}

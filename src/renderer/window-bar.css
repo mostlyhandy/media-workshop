@@ -1,0 +1,175 @@
+/* The title bar spans the window, even when the workspace has a reading width. */
+.app-shell[data-mac-titlebar] {
+  max-width: none;
+}
+.app-shell[data-mac-titlebar] > .topbar {
+  --lights: 91px;
+  --edge: 16px;
+  -webkit-app-region: drag;
+  user-select: none;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0;
+  background: linear-gradient(var(--panel), var(--bg));
+  border-bottom: 1px solid var(--line);
+  font:
+    13px/1.2 Geist,
+    -apple-system,
+    sans-serif;
+}
+[data-mac-titlebar] .topbar button,
+body:has(dialog[open]) [data-mac-titlebar] .topbar {
+  -webkit-app-region: no-drag;
+}
+[data-mac-titlebar] .topbar .brand {
+  position: relative;
+  justify-self: start;
+  margin-left: calc(var(--lights) + 16px);
+  gap: 9px;
+  font-size: 15px;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+[data-mac-titlebar] .brand::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
+[data-mac-titlebar] .brand img {
+  width: 27px;
+  height: 27px;
+}
+[data-mac-titlebar] .topbar nav {
+  position: static;
+  transform: none;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 1px 0 #fff3;
+  border-radius: 12px;
+}
+[data-mac-titlebar] .topbar nav[aria-label] button {
+  min-height: 31px;
+  gap: 6px;
+  border-radius: 9px;
+  padding: 0 clamp(9px, 0.95vw, 15px);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+}
+[data-mac-titlebar] .topbar nav .glyph {
+  width: 16px;
+  height: 16px;
+}
+[data-mac-titlebar] .topbar nav button[aria-current] {
+  box-shadow:
+    inset 0 1px 1px #fff2,
+    0 1px 3px #1b100d26;
+}
+[data-mac-titlebar] .topbar nav button[aria-current] .glyph {
+  color: var(--orange);
+  stroke-width: 2.2;
+}
+[data-mac-titlebar] .top-end {
+  justify-self: end;
+  margin-right: var(--edge);
+  gap: 2px;
+}
+[data-mac-titlebar] .top-end button:not(.setup-warning) {
+  width: 33px;
+  height: 33px;
+  min-height: 33px;
+  border-radius: 9px;
+}
+[data-mac-titlebar] .top-end .glyph {
+  width: 18px;
+  height: 18px;
+}
+[data-mac-titlebar] .top-end button:last-child {
+  position: relative;
+  margin-left: 12px;
+}
+[data-mac-titlebar] .top-end button:last-child::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+}
+@media (min-height: 721px) {
+  [data-mac-titlebar] .workspace-main:not(:has(.workbench)) {
+    padding-top: 12px;
+  }
+}
+@media (max-width: 1190px) {
+  [data-mac-titlebar] .topbar .brand strong {
+    display: none;
+  }
+}
+@media (max-width: 990px) {
+  [data-mac-titlebar] .topbar nav .glyph {
+    display: none;
+  }
+  [data-mac-titlebar] .topbar nav[aria-label] button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 850px) {
+  .app-shell[data-mac-titlebar] > .topbar {
+    --lights: 84px;
+    --edge: 8px;
+    gap: 8px;
+  }
+  [data-mac-titlebar] .topbar .brand {
+    margin-left: calc(var(--lights) + 10px);
+  }
+  [data-mac-titlebar] .brand::before {
+    left: -10px;
+  }
+  [data-mac-titlebar] .top-end button:not(.setup-warning) {
+    width: 29px;
+  }
+  [data-mac-titlebar] .topbar nav[aria-label='Media utilities'] button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 750px) {
+  .app-shell[data-mac-titlebar] > .topbar {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 56px auto;
+    gap: 0;
+    padding-bottom: 8px;
+    position: sticky;
+  }
+  [data-mac-titlebar] .topbar nav {
+    grid-column: 1 / -1;
+    width: auto;
+    margin-inline: 8px;
+    justify-content: safe center;
+    -webkit-app-region: no-drag;
+  }
+  [data-mac-titlebar] .topbar nav button {
+    flex: 1 0 auto;
+  }
+}
+
+/* macOS moves the traffic lights out of the toolbar in fullscreen. */
+:root[data-mac-fullscreen] [data-mac-titlebar] .topbar .brand {
+  margin-left: var(--edge);
+}
+:root[data-mac-fullscreen] [data-mac-titlebar] .brand::before {
+  content: none;
+}

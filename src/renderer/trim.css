@@ -1,0 +1,215 @@
+.trim-editor {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.trim-editor h2 {
+  overflow-wrap: anywhere;
+}
+.trim-editor select {
+  max-width: min(380px, 100%);
+}
+.trim-editor .monitor {
+  /* Keep the handles in reach on small laptop windows. */
+  height: clamp(160px, min(36vh, 100vh - 470px), 490px);
+  color: #fffefa;
+}
+.trim-transport {
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+}
+.trim-transport > span {
+  flex: 1;
+  color: var(--muted);
+}
+.trim-transport > span:last-child {
+  text-align: right;
+}
+.trim-transport output {
+  color: var(--ink);
+}
+.trim-transport button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 0;
+}
+.trim-modes {
+  padding-bottom: 3px;
+}
+.trim-modes .actions {
+  gap: 2px;
+  padding: 3px;
+  background: var(--raised);
+  border-radius: 32px;
+}
+.trim-modes .actions button {
+  border: 0;
+  box-shadow: none;
+  border-radius: 28px;
+  background: none;
+  padding-inline: 1.25em;
+  min-height: 30px;
+}
+.trim-modes .actions button:hover:enabled {
+  background: var(--hover);
+}
+.trim-modes .actions button[aria-pressed='true'],
+.trim-modes .actions button[aria-pressed='true']:enabled:hover {
+  background: var(--ink);
+  color: var(--panel);
+}
+.trim-modes .trim-scale {
+  margin-left: auto;
+}
+.trim-scale {
+  font-size: 12px;
+}
+.trim-scale button {
+  min-width: 29px;
+}
+.trim-track {
+  margin: 8px 16px 14px;
+  height: 86px;
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  background: var(--bg);
+  border-radius: 9px;
+}
+.trim-track[data-mode='Arrange'] .trim-piece {
+  cursor: grab;
+}
+.trim-ruler {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  height: 32px;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 2%) bottom / 100% 8px
+    no-repeat;
+}
+.trim-ruler i {
+  position: absolute;
+  transform: translateX(-50%);
+  font-style: normal;
+}
+.trim-piece {
+  position: absolute;
+  bottom: 0;
+  height: 52px;
+  display: grid;
+  place-items: center stretch;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.trim-piece[data-active='true'] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.trim-piece[data-missing='true'] {
+  color: var(--danger);
+  background: repeating-linear-gradient(-45deg, var(--raised) 0 6px, var(--bg) 6px 12px);
+}
+.trim-piece > span {
+  margin: 0 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.trim-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(14px, 50%);
+  cursor: ew-resize;
+  background: var(--orange);
+  color: #251407;
+  border-radius: 3px;
+}
+.trim-edge::after {
+  content: '';
+  position: absolute;
+  inset: 32% 42%;
+  border-left: 2px solid;
+}
+.trim-edge.head {
+  left: 0;
+}
+.trim-edge.tail {
+  right: 0;
+}
+.trim-edge:hover {
+  background: #ff9049;
+}
+.trim-notch,
+.trim-cursor,
+.trim-hint {
+  position: absolute;
+  pointer-events: none;
+  background: var(--warn);
+  width: 2px;
+  inset-block: 15px -3px;
+  transform: translateX(-50%);
+}
+.trim-notch {
+  background: transparent;
+  border-left: 2px dashed var(--ink);
+  top: 34px;
+}
+.trim-cursor::before {
+  content: '';
+  display: block;
+  border: 6px solid transparent;
+  border-top: 9px solid var(--warn);
+  transform: translateX(-5px);
+}
+.trim-track .trim-chapter {
+  position: absolute;
+  transform: translateX(-50%);
+  top: 10px;
+  min-height: 23px;
+  padding: 0 3px;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+}
+.trim-hint {
+  background: var(--ink);
+}
+.trim-hint b {
+  position: absolute;
+  top: -14px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  white-space: nowrap;
+  padding: 2px 6px;
+}
+@media (max-width: 940px) {
+  .trim-ruler i:nth-of-type(even) {
+    display: none;
+  }
+  .trim-transport {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 660px) {
+  .trim-editor .panel-bar {
+    min-height: 0;
+    padding-block: 5px;
+  }
+  .trim-editor .monitor {
+    height: clamp(140px, 100vh - 385px, 220px);
+  }
+  .trim-editor .trim-modes {
+    padding-top: 4px;
+  }
+  .trim-track {
+    margin-block: 4px 10px;
+  }
+}

@@ -1,0 +1,158 @@
+.conversion {
+  --film: #30251e;
+  --edge: #594137;
+  --stock: #f8cc8c;
+  --paper: #fff9ec;
+}
+.conversion-start {
+  display: grid;
+  grid-template-columns: minmax(225px, 44%) 1fr;
+  gap: 7%;
+  align-items: center;
+  margin: clamp(36px, 8vh, 92px) 4%;
+}
+.conversion-start h2 {
+  font-size: clamp(24px, 2.75vw, 39px);
+  letter-spacing: -0.05em;
+  max-width: 19ch;
+  text-wrap: balance;
+}
+.conversion-start p {
+  font-size: clamp(15px, 1.32vw, 18px);
+  margin-top: 0.85em;
+  max-width: 41ch;
+  color: var(--muted);
+}
+.conversion-leader,
+.conversion-strip {
+  --perforation: radial-gradient(ellipse 4px 5px at 50% 50%, var(--bg) 90%, transparent);
+  background:
+    var(--perforation) top / 19px 17px repeat-x,
+    var(--perforation) bottom / 19px 17px repeat-x,
+    linear-gradient(110deg, var(--film), var(--edge) 34%, var(--film) 73%);
+  color: var(--paper);
+}
+.conversion-leader {
+  position: relative;
+  padding: 22px 8%;
+  transform: rotate(-5deg);
+  box-shadow: 0 12px 20px #20140c23, 0 2px 3px #20140c33;
+  border-radius: 3px;
+}
+.conversion-frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: 5%;
+  color: var(--film);
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), #5930184d 50%, transparent calc(50% + 1px)),
+    linear-gradient(transparent calc(50% - 1px), #5930184d 50%, transparent calc(50% + 1px)),
+    radial-gradient(circle closest-side, transparent 73%, #fff4d0 74% 75%, transparent 76% 84%, #fff4d0 85% 87%, transparent 88%),
+    conic-gradient(from 0deg, #db7833 0 58deg, transparent 59deg),
+    radial-gradient(ellipse at 42% 34%, #ffe5a8, var(--stock) 52%, #ae582c);
+  box-shadow: inset 0 0 22px 3px #4419055c, 0 1px 0 #ffe4b74f;
+}
+.conversion-frame .glyph {
+  height: auto;
+  width: 35%;
+  filter: drop-shadow(0 1px 0 #fff6c885);
+}
+.conversion-strip {
+  display: flex;
+  gap: 14px;
+  padding: 22px var(--pad) 19px;
+  overflow-x: auto;
+  scroll-padding: var(--pad);
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--stock) var(--film);
+  scrollbar-width: thin;
+}
+.conversion-cell {
+  flex: 0 0 clamp(145px, 16vw, 200px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.conversion-cell button {
+  width: 100%;
+  aspect-ratio: 16/9;
+  padding: 0;
+  color: var(--stock);
+  background: #1b1511;
+  border: 0;
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+}
+.conversion-cell button[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--orange);
+}
+.conversion-cell :focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 4px;
+}
+.conversion-cell img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.conversion-cell .data {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #18130fd9;
+  font-size: 12px;
+  color: var(--paper);
+}
+.conversion-cell label {
+  padding: 8px 2px 2px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.conversion-cell label span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.conversion-cell input {
+  accent-color: var(--orange);
+}
+.conversion-settings {
+  background: var(--raised);
+  justify-content: start;
+  gap: 8px 16px;
+}
+.conversion-editor :is(td, th) {
+  padding-block: 8px;
+}
+.conversion-editor input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+}
+@media (max-height: 650px) {
+  .conversion-cell {
+    flex-basis: 133px;
+  }
+  .conversion-editor .panel-bar {
+    padding-block: 8px;
+    min-height: 48px;
+  }
+}
+@media (max-width: 650px) {
+  .conversion-start {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .conversion-leader {
+    max-width: 300px;
+  }
+  .conversion-editor :is(td, th) {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+}

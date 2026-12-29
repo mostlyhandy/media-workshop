@@ -1,0 +1,115 @@
+.workshop-dialog:has(.quick-start) {
+  width: min(960px, 96vw);
+  max-height: 95vh;
+  font-family: Geist, sans-serif;
+}
+.workshop-dialog:has(.quick-start) .panel-bar { padding: 14px 22px }
+.quick-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(234px, 1fr);
+  gap: 16px 24px;
+  padding: 20px 22px 0;
+  min-width: 0;
+  align-items: start;
+}
+.starter-screen {
+  width: min(100%, 85.333vh);
+  margin-inline: auto;
+  border-radius: 12px;
+  background: #211f1c;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.starter-screen[data-aspect='4:3'] { width: min(100%, 64vh) }
+.starter-screen:has(.workshop-still) .workshop-still { height: 100%; width: 100% }
+.starter-screen > :first-child { width: 100%; max-height: 48vh; pointer-events: none }
+.starter-caption, .starter-line, .starter-toggle, .quick-start footer, .starter-order > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.starter-caption { margin: 16px 0 6px }
+.starter-caption span, .quick-start p, .quick-start footer span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.starter-frames {
+  display: grid;
+  grid-auto-columns: calc((100% - 30px) / 4);
+  grid-auto-flow: column;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 4px;
+  margin-inline: -4px;
+}
+.starter-frames button {
+  display: block;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  text-align: left;
+}
+.starter-frames button > :first-child {
+  display: block;
+  aspect-ratio: 16/9;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.starter-frames button[aria-pressed=true] > :first-child { outline: 2px solid var(--orange); outline-offset: 2px }
+.starter-frames button[aria-pressed=true] { color: var(--accent) }
+.starter-frames button:hover > :first-child { filter: brightness(1.12) }
+.starter-frames small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 7px }
+.starter-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
+.starter-choices .starter-name { display: block }
+.starter-order > div button { flex: none }
+.starter-order > div span { min-width: 0 }
+.starter-choices label, .quick-start summary, .starter-caption strong { font-size: 14px; font-weight: 550 }
+.starter-choices input:not([type=checkbox]) { width: 100%; margin-top: 6px; font-size: 17px; letter-spacing: -.03em }
+.starter-switch { display: flex; padding: 3px; background: var(--raised); border-radius: 11px }
+.starter-switch button { flex: 1; background: none; padding-inline: 0; border: none; font-size: 13px; box-shadow: none }
+.starter-switch button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+.starter-choices section { padding-top: 14px; border-top: 1px solid var(--line) }
+.starter-choices .starter-line { margin-block: 10px }
+.starter-line select { font-size: 13px }
+.starter-toggle input[type=checkbox] {
+  appearance: none;
+  background: var(--muted);
+  width: 34px;
+  height: 21px;
+  border-radius: 13px;
+  padding: 3px;
+}
+.starter-toggle input::before {
+  content: '';
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0003;
+}
+.starter-toggle input:checked { background: #e55b13 }
+.starter-toggle input:checked::before { margin-left: 13px }
+.quick-start summary { color: var(--muted); cursor: pointer }
+.quick-start summary:hover { color: var(--ink) }
+.quick-start footer, .starter-order, .quick-start .warn { grid-column: 1 / -1 }
+.quick-start .warn { color: var(--warn) }
+.starter-order > div { margin-top: 6px }
+.starter-order > div > span, .quick-start footer span { margin-right: auto }
+.quick-start footer { padding: 14px 0; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--panel) }
+.quick-start footer button { min-height: 40px }
+@media (max-height: 640px) {
+  .quick-start { gap: 10px 16px; padding-top: 12px }
+  .starter-choices { gap: 8px }
+  .starter-choices section { padding-top: 8px }
+  .starter-caption { margin-top: 8px }
+  .quick-start footer { padding: 10px 0 }
+}
+@media (max-width: 660px) {
+  .quick-start { grid-template-columns: minmax(0, 1fr) }
+  .quick-start footer span { display: none }
+}

@@ -1,0 +1,225 @@
+.studio-shelf .artwork-find {
+  width: 100%;
+  margin-bottom: 12px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: transparent;
+  justify-content: flex-start;
+  font-weight: 600;
+}
+.studio-shelf .artwork-find:hover {
+  border-color: currentColor;
+}
+.artwork-find .glyph:last-child {
+  margin-left: auto;
+}
+
+dialog.artwork-finder {
+  margin: auto;
+  inset: 0;
+  padding: 0;
+  width: min(1080px, 95vw);
+  height: min(720px, 92vh, 68vw);
+  max-height: 96vh;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 22px 80px #160a0666;
+  font: 13px/1.42 Geist, -apple-system, sans-serif;
+  background: var(--panel);
+  color: var(--ink);
+  overflow: hidden;
+}
+.artwork-finder[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.artwork-finder::backdrop {
+  background: #170b0573;
+  backdrop-filter: blur(7px);
+}
+.artwork-finder :is(header, footer),
+.artwork-scenes > div:first-child,
+.artwork-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.artwork-finder :is(header, footer) {
+  padding: 14px 20px;
+}
+.artwork-finder header {
+  border-bottom: 1px solid var(--line);
+}
+.artwork-finder h2 {
+  font-size: 20px;
+  margin-right: 8px;
+}
+.artwork-finder header select {
+  max-width: 47%;
+  background: var(--bg);
+}
+.artwork-finder header button {
+  padding-inline: 8px;
+  margin-left: auto;
+}
+.artwork-finder footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+.artwork-finder footer button {
+  min-height: 38px;
+  padding-inline: 18px;
+  flex: none;
+}
+.artwork-finder :is(p, footer span) {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.artwork-finder [role='alert'] {
+  color: var(--danger);
+}
+.artwork-browser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(235px, 29vw, 336px);
+  min-height: 0;
+}
+.artwork-viewer {
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  padding: clamp(12px, 1.6vw, 20px);
+  gap: 14px;
+}
+.artwork-screen {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 10px;
+  background: #181614;
+  color: #fffefa;
+  overflow: hidden;
+}
+.artwork-screen img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.artwork-screen span {
+  position: relative;
+  background: #181614cc;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.artwork-track {
+  position: relative;
+  margin: 0 7px 6px;
+}
+.artwork-track i {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.artwork-track input[type='range'] {
+  height: 28px;
+  margin: 0 -7px;
+  display: block;
+  width: calc(100% + 14px);
+  cursor: pointer;
+}
+.artwork-controls button {
+  padding-inline: 10px;
+}
+.artwork-controls input.data {
+  width: 112px;
+  text-align: center;
+}
+.artwork-controls .data,
+.artwork-grid span {
+  font: 12px 'Geist Mono', monospace;
+}
+.artwork-controls span {
+  color: var(--muted);
+}
+.artwork-scenes {
+  border-left: 1px solid var(--line);
+  padding: 0 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.artwork-scenes > div:first-child {
+  justify-content: space-between;
+  background: var(--panel);
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  min-height: 54px;
+}
+.artwork-scenes h3 {
+  font-size: 15px;
+}
+.artwork-scenes > div:first-child button {
+  font-size: 12px;
+  min-height: 28px;
+}
+.artwork-progress progress {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.artwork-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  margin-bottom: 12px;
+}
+.artwork-grid button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+}
+.artwork-grid img {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: contain;
+  border-radius: 7px;
+  background: #181614;
+}
+.artwork-grid button:is(:hover:enabled, [aria-pressed='true']) {
+  color: var(--accent);
+}
+.artwork-grid button:hover img {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.artwork-grid button[aria-pressed='true'] img {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+@media (max-height: 625px), (max-width: 850px) {
+  .artwork-finder :is(header, footer) {
+    padding: 10px 14px;
+  }
+  .artwork-viewer {
+    gap: 8px;
+    padding: 12px;
+  }
+  .artwork-controls {
+    gap: 6px;
+  }
+  .artwork-scenes {
+    padding-inline: 12px;
+  }
+  .artwork-grid span {
+    font-size: 11px;
+  }
+}

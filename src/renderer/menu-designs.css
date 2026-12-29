@@ -1,0 +1,293 @@
+.menu-designs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.menu-designs .collections {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.46fr;
+}
+.menu-designs .collection-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  color: var(--ink);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.menu-designs .collection-picker .glyph {
+  width: 14px;
+  height: 14px;
+}
+.menu-designs .collection-picker[data-active='true'] {
+  background: var(--panel);
+  box-shadow: 0 1px 4px #19120924;
+  font-weight: 600;
+}
+.menu-designs .collection-picker:focus-within {
+  outline: 2px solid var(--accent);
+}
+.menu-designs .collection-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+}
+.menu-designs .collection-name,
+.menu-designs .design-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: center;
+}
+.menu-designs .collection-name {
+  margin-block: -6px;
+}
+.menu-designs .collection-name button:first-child svg {
+  transform: rotate(180deg);
+}
+.menu-designs .look-book[data-featured='true'] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.menu-designs .look-book[data-featured='true'] strong {
+  font-size: 13px;
+  gap: 6px;
+}
+.menu-designs .design-swatches {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.menu-designs .design-swatches i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #20160f2b, 0 0 0 1px var(--line);
+}
+.menu-designs .design-actions button {
+  font-size: 12px;
+  padding-inline: 8px;
+  min-height: 30px;
+}
+.menu-designs .blank-sheet {
+  width: 18px;
+  height: 13px;
+  border-radius: 2px;
+  border: 1px dashed var(--muted);
+}
+.menu-designs .look-book button:focus-visible {
+  outline-offset: 4px;
+}
+@media (max-height: 690px) {
+  .menu-designs {
+    gap: 11px;
+  }
+}
+
+.audition-tools,
+.design-audition :is(header, footer, .style-scope, .audition-motion),
+.personal-design {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-designs .audition-tools {
+  gap: 4px;
+}
+.audition-tools button {
+  font-size: 12px;
+  padding-inline: 4px;
+  min-height: 30px;
+  white-space: nowrap;
+  gap: 4px;
+}
+.audition-tools button:not(.icon-key) {
+  flex: auto;
+}
+.menu-designs .audition-tools .icon-key {
+  padding-inline: 5px;
+}
+.menu-designs .surprise {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: transparent;
+  font-weight: 600;
+}
+.menu-designs .surprise:hover {
+  border-color: currentColor;
+}
+.personal-open {
+  font-size: 12px;
+  justify-content: flex-start;
+}
+.personal-open svg:last-child,
+.design-audition header .surprise {
+  margin-left: auto;
+  flex: none;
+}
+dialog.design-audition {
+  inset: 0;
+  margin: auto;
+  width: min(1180px, 96vw);
+  height: min(860px, 94vh);
+  max-height: 96vh;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 80px #160a0666;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0;
+  overflow: hidden;
+}
+.design-audition[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.design-audition::backdrop {
+  background: #170b0573;
+  backdrop-filter: blur(7px);
+}
+.design-audition :is(header, footer) {
+  padding: 12px 18px;
+}
+.design-audition header {
+  border-bottom: 1px solid var(--line);
+  gap: 16px;
+}
+.design-audition header span {
+  color: var(--muted);
+  font-weight: 550;
+}
+.design-audition footer {
+  border-top: 1px solid var(--line);
+}
+.design-audition footer .subtle {
+  margin-right: auto;
+}
+.design-audition footer button:not(.subtle) {
+  min-width: 96px;
+}
+.audition-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  min-height: 0;
+  border-bottom: 1px solid var(--line);
+}
+.design-audition .studio-canvas {
+  min-height: 0;
+}
+.design-audition .canvas-mat .artboard {
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  box-shadow: 0 0 0 1px #ffffff26, 0 12px 32px #100c0a66;
+}
+.design-audition .under-art {
+  padding: 8px 16px;
+  gap: 12px;
+}
+.design-audition .page-pick select {
+  width: auto;
+  max-width: 100%;
+  background: transparent;
+}
+.audition-playback input {
+  flex: 1;
+}
+.design-audition .audition-playback input::-webkit-slider-runnable-track {
+  background: #706960;
+}
+.audition-playback span {
+  font: 12px 'Geist Mono', monospace;
+  min-width: 54px;
+  text-align: right;
+}
+.audition-stage .studio-shelf {
+  min-width: 0;
+}
+.audition-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  gap: 10px;
+}
+.design-audition .audition-options label {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.design-audition .audition-options select {
+  width: auto;
+  min-height: 30px;
+}
+.design-audition :is(.style-scope, .audition-motion) {
+  gap: 14px;
+}
+.style-scope .type-buttons button {
+  white-space: nowrap;
+  min-width: 76px;
+}
+.audition-motion span {
+  max-width: 160px;
+}
+.personal-designs,
+.personal-designs form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.personal-designs [role='alert'] {
+  color: var(--danger);
+}
+.personal-design {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  gap: 4px;
+}
+.personal-design > strong {
+  flex: 1;
+}
+.personal-design .personal-choice {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  text-align: left;
+  gap: 3px 10px;
+  border: none;
+  box-shadow: none;
+  padding: 6px;
+}
+.personal-choice .design-swatches {
+  grid-row: span 2;
+  gap: 0;
+}
+.personal-choice .design-swatches i {
+  width: 15px;
+  height: 15px;
+  margin-left: -3px;
+}
+.personal-choice small {
+  color: var(--muted);
+}
+@media (max-height: 690px) {
+  .menu-designs .look-book[data-featured='false'] {
+    grid-template-columns: repeat(2, minmax(0, min(50% - 6px, (100vh - 352px) * var(--ratio) / 3)));
+  }
+  .design-audition :is(header, footer, .under-art),
+  .audition-options {
+    padding: 6px 14px;
+  }
+  .audition-options {
+    gap: 6px;
+  }
+}

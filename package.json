@@ -1,0 +1,129 @@
+{
+  "name": "disc-composer",
+  "productName": "Media Workshop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Author video DVDs, export movies and offline collections, inspect tracks and edit subtitles.",
+  "author": "Kai (Mostly Handy)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/mostlyhandy/media-workshop.git" },
+  "bugs": { "url": "https://github.com/mostlyhandy/media-workshop/issues" },
+  "packageManager": "bun@1.5.0",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "bun run prepare:menu && electron-vite dev",
+    "dev:web": "bun run prepare:menu && vite --config vite.web.config.mts",
+    "build": "bun run prepare:menu && electron-vite build",
+    "build:web": "bun run prepare:menu && vite build --config vite.web.config.mts",
+    "benchmark:aot": "bun run prepare:menu && bun scripts/benchmark-aot.ts",
+    "benchmark": "bun run prepare:menu && vitest run --config vitest.performance.config.mts",
+    "typecheck": "bun node_modules/@typescript/native/bin/tsc --noEmit",
+    "doctor": "bun scripts/doctor.ts",
+    "test:core": "bun run prepare:menu && vitest run src/shared src/renderer",
+    "test": "bun run prepare:menu && vitest run",
+    "check:effect": "bun scripts/aot.ts effect",
+    "prepare:mac:standard": "bun run scripts/build-apple.ts && bun run scripts/build-mac-media.ts --standard",
+    "package:mac:standard": "bun run build && bun run scripts/package-mac.ts --standard",
+    "verify:mac:standard": "bun run scripts/verify-mac.ts --standard",
+    "prepare:mac:extended": "bun run prepare:mac",
+    "package:mac:extended": "bun run build && bun run scripts/package-mac.ts --extended",
+    "verify:mac:extended": "bun run scripts/verify-mac.ts --extended",
+    "prepare:mac": "bun run scripts/build-mac-media.ts && bun run prepare:mac:subtitles",
+    "prepare:mac:fixtures": "bun run scripts/build-mac-media.ts --fixtures",
+    "prepare:mac:subtitles": "bun run scripts/build-mac-subtitles.ts",
+    "package:mac:local": "bun run build && bun run scripts/package-mac.ts",
+    "package:mac": "bun run package:mac:local",
+    "verify:mac": "bun run scripts/verify-mac.ts",
+    "ci": "bun run typecheck && bun run check:effect && bun run test && bun run build",
+    "verify:dvd": "DISC_COMPOSER_REQUIRE_DVD=1 VITEST_MAX_WORKERS=2 bun run ci && bun run build:web && bun run smoke:electron",
+    "postinstall": "install-electron",
+    "smoke:subtitles": "bun scripts/smoke-electron.mjs --subtitles",
+    "smoke:electron": "bun scripts/smoke-electron.mjs",
+    "smoke:fullscreen": "bun scripts/check-fullscreen.ts",
+    "prepare:menu": "bun scripts/aot.ts menu",
+    "verify:python": "bash scripts/verify-python.sh",
+    "test:subtitles": "vitest run src/main/subtitles src/shared/subtitles src/renderer/subtitles"
+  },
+  "dependencies": {
+    "effect": "^4.2.2",
+    "fflate": "^0.8.4",
+    "pngjs": "7.0.0",
+    "koffi": "3.5.1",
+    "react": "19",
+    "react-dom": "19",
+    "sharp": "^0.35.6",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@fontsource/geist": "^6.0.0",
+    "@fontsource/geist-mono": "^6.0.0",
+    "@fontsource/playfair-display": "^6.0.0",
+    "@fontsource/yellowtail": "^6.0.0",
+    "@libsql/client": "0.18.0",
+    "@tailwindcss/vite": "4",
+    "@types/node": "^24.19.5",
+    "@types/opentype.js": "^1.3.10",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "19",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "opentype.js": "2.0.2",
+    "playwright": "^1.66.1",
+    "tailwindcss": "4",
+    "typescript": "6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "woff2-encoder": "2.0.0"
+  },
+  "overrides": {
+    "@electron/asar@3": "4.3.4",
+    "glob@7": "14.0.9",
+    "minimatch@>=7 <11": "11.0.20",
+    "semver@>=7 <7.8.6": "7.8.6",
+    "tar@7": "8.1.12"
+  },
+  "trustedDependencies": [
+    "electron"
+  ],
+  "build": {
+    "appId": "com.kaiantics.disc-composer",
+    "directories": {
+      "output": "dist",
+      "buildResources": "packaging"
+    },
+    "files": [
+      "out/main/**/*",
+      "out/preload/**/*",
+      "out/renderer/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.video",
+      "minimumSystemVersion": "27.0",
+      "type": "distribution",
+      "hardenedRuntime": true,
+      "identity": null,
+      "notarize": false,
+      "extraFiles": [
+        { "from": "out/mac-media/bin", "to": "Helpers" }
+      ],
+      "extraResources": [
+        { "from": "out/mac-media/licenses", "to": "MediaToolLicenses" },
+        { "from": "out/mac-subtitles", "to": "runtime" },
+        { "from": "migrations", "to": "migrations", "filter": ["*.sql"] }
+      ],
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "npmRebuild": false
+  }
+}

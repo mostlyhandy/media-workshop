@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "frame_rates": [
+    {
+      "name": "ntsc",
+      "numerator": 30000,
+      "denominator": 1001,
+      "minimum_frame_duration_us": 33367
+    },
+    {
+      "name": "pal",
+      "numerator": 25,
+      "denominator": 1,
+      "minimum_frame_duration_us": 40000
+    }
+  ],
+  "valid_cases": [
+    {
+      "name": "multi_source_with_removed_range",
+      "frame_rate": "ntsc",
+      "assets": [
+        { "id": "asset-1", "source_duration_us": 10000000 },
+        { "id": "asset-2", "source_duration_us": 20000000 }
+      ],
+      "film": {
+        "id": "film-multi-source",
+        "clips": [
+          {
+            "id": "clip-1",
+            "media_asset_id": "asset-1",
+            "segments": [
+              { "id": "segment-1", "source_start_us": 1000000, "source_end_us": 4000000 },
+              { "id": "segment-2", "source_start_us": 7000000, "source_end_us": 9000000 }
+            ]
+          },
+          {
+            "id": "clip-2",
+            "media_asset_id": "asset-2",
+            "segments": [
+              { "id": "segment-3", "source_start_us": 10000000, "source_end_us": 14000000 }
+            ]
+          }
+        ]
+      },
+      "expected_authored_duration_us": 9000000,
+      "expected_spans": [
+        {
+          "segment_id": "segment-1",
+          "clip_id": "clip-1",
+          "media_asset_id": "asset-1",
+          "source_start_us": 1000000,
+          "source_end_us": 4000000,
+          "clip_start_us": 0,
+          "clip_end_us": 3000000,
+          "film_start_us": 0,
+          "film_end_us": 3000000
+        },
+        {
+          "segment_id": "segment-2",
+          "clip_id": "clip-1",
+          "media_asset_id": "asset-1",
+          "source_start_us": 7000000,
+          "source_end_us": 9000000,
+          "clip_start_us": 3000000,
+          "clip_end_us": 5000000,
+          "film_start_us": 3000000,
+          "film_end_us": 5000000
+        },
+        {
+          "segment_id": "segment-3",
+          "clip_id": "clip-2",
+          "media_asset_id": "asset-2",
+          "source_start_us": 10000000,
+          "source_end_us": 14000000,
+          "clip_start_us": 0,
+          "clip_end_us": 4000000,
+          "film_start_us": 5000000,
+          "film_end_us": 9000000
+        }
+      ],
+      "source_queries": [
+        {
+          "clip_id": "clip-1",
+          "source_time_us": 2000000,
+          "expected": { "segment_id": "segment-1", "clip_time_us": 1000000, "film_time_us": 1000000 }
+        },
+        { "clip_id": "clip-1", "source_time_us": 4000000, "expected": null },
+        { "clip_id": "clip-1", "source_time_us": 5000000, "expected": null },
+        {
+          "clip_id": "clip-1",
+          "source_time_us": 7000000,
+          "expected": { "segment_id": "segment-2", "clip_time_us": 3000000, "film_time_us": 3000000 }
+        },
+        {
+          "clip_id": "clip-2",
+          "source_time_us": 11000000,
+          "expected": { "segment_id": "segment-3", "clip_time_us": 1000000, "film_time_us": 6000000 }
+        }
+      ],
+      "film_queries": [
+        { "film_time_us": -1, "expected": null },
+        {
+          "film_time_us": 0,
+          "expected": { "segment_id": "segment-1", "clip_id": "clip-1", "source_time_us": 1000000, "clip_time_us": 0 }
+        },
+        {
+          "film_time_us": 3000000,
+          "expected": { "segment_id": "segment-2", "clip_id": "clip-1", "source_time_us": 7000000, "clip_time_us": 3000000 }
+        },
+        {
+          "film_time_us": 8999999,
+          "expected": { "segment_id": "segment-3", "clip_id": "clip-2", "source_time_us": 13999999, "clip_time_us": 3999999 }
+        },
+        { "film_time_us": 9000000, "expected": null }
+      ],
+      "chapters": [
+        {
+          "id": "chapter-active",
+          "clip_id": "clip-1",
+          "source_time_us": 2000000,
+          "expected": { "state": "active", "film_time_us": 1000000 }
+        },
+        {
+          "id": "chapter-removed",
+          "clip_id": "clip-1",
+          "source_time_us": 5000000,
+          "expected": {
+            "state": "parked",
+            "reason": "removed_footage",
+            "nearest_retained_target": {
+              "clip_id": "clip-1",
+              "source_time_us": 3999999,
+              "film_time_us": 2999999
+            }
+          }
+        },
+        {
+          "id": "chapter-outside",
+          "clip_id": "clip-1",
+          "source_time_us": 10000000,
+          "expected": {
+            "state": "parked",
+            "reason": "outside_source_duration",
+            "nearest_retained_target": {
+              "clip_id": "clip-1",
+              "source_time_us": 8999999,
+              "film_time_us": 4999999
+            }
+          }
+        },
+        {
+          "id": "chapter-missing",
+          "clip_id": "missing-clip",
+          "source_time_us": 0,
+          "expected": {
+            "state": "parked",
+            "reason": "clip_not_in_film",
+            "nearest_retained_target": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "repeated_original_uses_placement_identity",
+      "frame_rate": "pal",
+      "assets": [
+        { "id": "shared-asset", "source_duration_us": 5000000 }
+      ],
+      "film": {
+        "id": "film-repeated-source",
+        "clips": [
+          {
+            "id": "first-placement",
+            "media_asset_id": "shared-asset",
+            "segments": [
+              { "id": "first-segment", "source_start_us": 0, "source_end_us": 2000000 }
+            ]
+          },
+          {
+            "id": "second-placement",
+            "media_asset_id": "shared-asset",
+            "segments": [
+              { "id": "second-segment", "source_start_us": 0, "source_end_us": 2000000 }
+            ]
+          }
+        ]
+      },
+      "expected_authored_duration_us": 4000000,
+      "expected_spans": [
+        {
+          "segment_id": "first-segment",
+          "clip_id": "first-placement",
+          "media_asset_id": "shared-asset",
+          "source_start_us": 0,
+          "source_end_us": 2000000,
+          "clip_start_us": 0,
+          "clip_end_us": 2000000,
+          "film_start_us": 0,
+          "film_end_us": 2000000
+        },
+        {
+          "segment_id": "second-segment",
+          "clip_id": "second-placement",
+          "media_asset_id": "shared-asset",
+          "source_start_us": 0,
+          "source_end_us": 2000000,
+          "clip_start_us": 0,
+          "clip_end_us": 2000000,
+          "film_start_us": 2000000,
+          "film_end_us": 4000000
+        }
+      ],
+      "source_queries": [
+        {
+          "clip_id": "first-placement",
+          "source_time_us": 500000,
+          "expected": { "segment_id": "first-segment", "clip_time_us": 500000, "film_time_us": 500000 }
+        },
+        {
+          "clip_id": "second-placement",
+          "source_time_us": 500000,
+          "expected": { "segment_id": "second-segment", "clip_time_us": 500000, "film_time_us": 2500000 }
+        }
+      ],
+      "film_queries": [
+        {
+          "film_time_us": 2000000,
+          "expected": { "segment_id": "second-segment", "clip_id": "second-placement", "source_time_us": 0, "clip_time_us": 0 }
+        }
+      ],
+      "chapters": []
+    },
+    {
+      "name": "nearest_retained_tie_prefers_earlier_source",
+      "frame_rate": "pal",
+      "assets": [
+        { "id": "tie-asset", "source_duration_us": 10000000 }
+      ],
+      "film": {
+        "id": "film-nearest-tie",
+        "clips": [
+          {
+            "id": "tie-clip",
+            "media_asset_id": "tie-asset",
+            "segments": [
+              { "id": "tie-left", "source_start_us": 0, "source_end_us": 4000001 },
+              { "id": "tie-right", "source_start_us": 6000000, "source_end_us": 10000000 }
+            ]
+          }
+        ]
+      },
+      "expected_authored_duration_us": 8000001,
+      "expected_spans": [
+        {
+          "segment_id": "tie-left",
+          "clip_id": "tie-clip",
+          "media_asset_id": "tie-asset",
+          "source_start_us": 0,
+          "source_end_us": 4000001,
+          "clip_start_us": 0,
+          "clip_end_us": 4000001,
+          "film_start_us": 0,
+          "film_end_us": 4000001
+        },
+        {
+          "segment_id": "tie-right",
+          "clip_id": "tie-clip",
+          "media_asset_id": "tie-asset",
+          "source_start_us": 6000000,
+          "source_end_us": 10000000,
+          "clip_start_us": 4000001,
+          "clip_end_us": 8000001,
+          "film_start_us": 4000001,
+          "film_end_us": 8000001
+        }
+      ],
+      "source_queries": [],
+      "film_queries": [],
+      "chapters": [
+        {
+          "id": "chapter-tie",
+          "clip_id": "tie-clip",
+          "source_time_us": 5000000,
+          "expected": {
+            "state": "parked",
+            "reason": "removed_footage",
+            "nearest_retained_target": {
+              "clip_id": "tie-clip",
+              "source_time_us": 4000000,
+              "film_time_us": 4000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "exact_ntsc_frame_floor",
+      "frame_rate": "ntsc",
+      "assets": [
+        { "id": "frame-asset", "source_duration_us": 100000 }
+      ],
+      "film": {
+        "id": "film-one-frame",
+        "clips": [
+          {
+            "id": "frame-clip",
+            "media_asset_id": "frame-asset",
+            "segments": [
+              { "id": "frame-segment", "source_start_us": 1000, "source_end_us": 34367 }
+            ]
+          }
+        ]
+      },
+      "expected_authored_duration_us": 33367,
+      "expected_spans": [
+        {
+          "segment_id": "frame-segment",
+          "clip_id": "frame-clip",
+          "media_asset_id": "frame-asset",
+          "source_start_us": 1000,
+          "source_end_us": 34367,
+          "clip_start_us": 0,
+          "clip_end_us": 33367,
+          "film_start_us": 0,
+          "film_end_us": 33367
+        }
+      ],
+      "source_queries": [],
+      "film_queries": [],
+      "chapters": []
+    }
+  ],
+  "invalid_cases": [
+    {
+      "name": "one_microsecond_below_ntsc_frame",
+      "kind": "segment_too_short",
+      "frame_rate": "ntsc",
+      "duration_us": 33366,
+      "expected_error": "segment_too_short"
+    },
+    {
+      "name": "one_span_above_shared_limit",
+      "kind": "retained_segment_limit",
+	  "frame_rate": "pal",
+      "retained_segment_count": 257,
+      "expected_error": "too_many_retained_segments"
+    }
+  ]
+}
