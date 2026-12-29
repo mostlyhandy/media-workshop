@@ -28,6 +28,19 @@ The [decoder adapter](../../native/video/workshopdec.c) parses headers with FFmp
 
 No fee specific to this package was identified. No general exemption was established either. Neither notarization nor the price of the app resolves these questions.
 
+## Decision for Standard
+
+Keep the full feature set and the restricted FFmpeg build. Use Apple’s installed implementations for H.264, HEVC and AAC. Keep the DVD programs separate and deliver their sources with the app. The initial channel we are preparing is a free, in-person US pilot. No worldwide binary release is planned for this candidate.
+
+| Comparable project | What we can learn |
+| --- | --- |
+| [Firefox](https://support.mozilla.org/en-US/kb/open-h264-plugin-firefox) | Mozilla cites licensing restrictions as a reason for using OS playback. Its [Mac decoder](https://github.com/mozilla-firefox/firefox/blob/main/dom/media/platforms/apple/AppleVTDecoder.cpp) handles frame order around VideoToolbox calls. This is a close comparison for decoding. |
+| [OBS](https://obsproject.com/kb/hardware-encoding/) and [HandBrake](https://handbrake.fr/docs/en/latest/technical/audio-codecs.html) | OBS documents VideoToolbox recording in H.264 and HEVC on Apple silicon. HandBrake documents Apple AAC encoding. |
+| [Burn](https://burn-osx.sourceforge.io/Pages/English/home.html) | A free Mac DVD authoring app offers interactive menus and uses FFmpeg and DVDAuthor. |
+| [OpenAVC](https://github.com/open-avc/ffmpeg-macos) | Its Mac FFmpeg builds use VideoToolbox for H.264, omit x264, x265 and OpenH264 and offer matching source. Its LGPL configuration differs from Standard’s GPL helpers. |
+
+These examples support the engineering choice. They reveal neither the projects’ private agreements nor the rights of Mostly Handy. In particular, [HEVC Advance](https://accessadvance.com/faq/) says free downloads can require licensing and describes exceptions. Do not infer an exemption from free distribution, hardware acceleration or similar apps. Keep the review tied to this build and delivery scope. Revisit it for a changed codec inventory, territory, delivery model or new terms.
+
 ## A limited US pilot
 
 A restricted channel could narrow our own initial delivery while the [MPEG-2 video](https://www.via-la.com/licensing-programs/mpeg-2/) and [systems](https://www.via-la.com/licensing-programs/mpeg-2-systems/) programs list only Malaysia. Review where the product is made, hosted and supplied. An IP country identifies a connection, which can differ from the recipient’s location. This control cannot establish legal coverage, prevent forwarding or settle the other codecs and DVD format.
