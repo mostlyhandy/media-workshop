@@ -1,7 +1,7 @@
 {
   "name": "disc-composer",
   "productName": "Media Workshop",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "description": "Author video DVDs, export movies and offline collections, inspect tracks and edit subtitles.",
   "author": "Kai (Mostly Handy)",
@@ -107,6 +107,8 @@
     "mac": {
       "category": "public.app-category.video",
       "minimumSystemVersion": "27.0",
+      "bundleShortVersion": "0.1.0",
+      "bundleVersion": "1",
       "type": "distribution",
       "hardenedRuntime": true,
       "identity": null,
