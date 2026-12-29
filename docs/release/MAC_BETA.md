@@ -24,7 +24,7 @@ Follow [release readiness](RELEASE_READINESS.md) and the [Mostly Handy maintaine
 - With a separate writer and disposable media, test write, verification and eject. Only erase a known expendable rewritable disc. Check Play All, chapters, subtitles, motion menus, aspect ratio and return to menu on a standalone player. Record media type, region, player and writer models, and failures.
 - Build the product page with `bun run build:site` and check it with `bun run smoke:site` using Playwright Chromium. This offline page points to source. The separate `bun run build:site --local` rehearsal writes to dist/preview and expects the files below in its downloads folder. Keep it private.
 - Rehearse both versions with `bun run smoke:site` and `bun run smoke:site:local`. Run the download checks below before distribution and again on the files retrieved through the approved channel.
-- After a separate launch decision, verify the exact digest of each approved asset, use a prerelease for the beta and verify anonymous downloads. Update README and product links only after verification. Keep the source next to the downloads and test a manual update from the previous build. If a release fails, stop promotion, keep recovery evidence and fix forward.
+- After a separate launch decision, verify the digest of each approved asset. Use the direct procedure below for the US pilot. Reserve public tags, anonymous downloads and public product links for a separately authorized worldwide release. If a release fails, stop promotion, keep recovery evidence and fix forward.
 
 ## Verify the Standard downloads
 
@@ -47,3 +47,18 @@ Media-Workshop-0.1.0-beta.1-arm64.zip
 Media-Workshop-0.1.0-beta.1-source.zip
 SHA256SUMS
 ```
+
+## Prepare the US pilot
+
+Use a clean checkout and a private working directory. Run the same checks as above, then assemble a single offline ZIP. The command performs the download verification again. It requires no hosting account and publishes nothing.
+
+```sh
+bun run package:mac:pilot "$DOWNLOADS" "$SIGNING_RECEIPT" "$REVIEWED_SOURCE_SHA256"
+```
+
+Keep the ZIP in dist/pilot private. The command prints its SHA-256 and refuses to replace an existing file. Save that hash independently. The kit contains an offline **Start Here** guide, readable license and credit files, and a Downloads folder with the two original installers, matching source and SHA256SUMS. The outer ZIP is a transport container. The signed and stapled items inside retain their own identities.
+
+1. Verify the outer hash on another Mac before opening the ZIP. In the extracted Downloads folder, run `shasum -a 256 -c SHA256SUMS`. Check both installed copies and their notices using the verifier above. Keep the signing receipt on maintainer hardware.
+2. Record the clean Mac and physical tests from the checklist. Include the exact app revision, kit digest, distributor, place of manufacture, US delivery location, date, number of copies, license materials and remaining risks in the private release decision. See [Standard rights](STANDARD_RIGHTS.md#decision-for-standard). Keep distribution closed until those checks and the launch decision are complete.
+3. For an approved handoff, the distributor and tester must both be physically in the US. Transfer the complete kit directly and supply its digest separately. Confirm the recipient can open the corresponding source. Keep that source available to existing recipients if the pilot ends. The geographic limit applies to the distributor’s own delivery. The ZIP has no location check or restrictions on how recipients exercise their license rights.
+4. Keep pilot updates on the same channel. The public GitHub feed cannot announce a private update. Never post the kit, individual installers or a redirect to them on the public source repository or website.
