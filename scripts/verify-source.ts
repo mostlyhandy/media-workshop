@@ -22,7 +22,8 @@ export function checkInventory(index: string, files: ReadonlyMap<string, string>
 export function checkRegistry(lock: string, files: ReadonlyMap<string, string>) {
   const tracked = new Set<string>();
   for (const block of lock.split(/^\[\[package\]\]$/m)) {
-    if (!/^source = "registry\+/m.test(block)) continue;
+    if (!/^\s*source\s*=/m.test(block)) continue;
+    assert.match(block, /^source = "registry\+/m, 'Unexpected dependency source');
     const name = /^name = "([^"]+)"$/m.exec(block)?.[1];
     const version = /^version = "([^"]+)"$/m.exec(block)?.[1];
     const digest = /^checksum = "([0-9a-f]{64})"$/m.exec(block)?.[1];
@@ -96,6 +97,9 @@ export async function readSource(archive: string, tracked: ReadonlyMap<string, s
     for await (const entry of zip.eachEntry()) {
       const name = entry.fileName;
       const key = name.normalize('NFC').toLowerCase().replace(/\/$/, '');
+      const root = name.split('/')[0]!;
+      if (['workshopsource', 'archives', 'sharp'].includes(root.toLowerCase()))
+        assert.ok(['WorkshopSource', 'archives', 'sharp'].includes(root), 'Invalid source path: ' + name);
       const mode = (entry.externalFileAttributes >>> 16) & 0o170000;
       assert.ok(!seen.has(key) && !/[\x00-\x1f:\\]/.test(name) &&
         !key.split('/').some(part => !part || part === '.' || part === '..'), 'Invalid source path: ' + name);
@@ -153,6 +157,8 @@ function checkMaterials(contents: ReadonlyMap<string, string>, files: ReadonlyMa
   };
   // Reviewed Standard dependency set. A change needs another source review.
   assert.equal(Object.keys(pins).length, 12);
+  assert.deepEqual(Object.keys(pins).map(file => 'archives/' + file).sort(),
+    [...files.keys()].filter(file => file.startsWith('archives/')).sort());
   assert.deepEqual(manifest.components.map((item: { name: string }) => item.name), ['opus', 'libvpx', 'libpng']);
   for (const [file, [, digest]] of Object.entries(pins)) check('archives/' + file, digest);
   for (const [file, pin] of Object.entries(manifest.sources)) assert.deepEqual(pins[file], pin, file);

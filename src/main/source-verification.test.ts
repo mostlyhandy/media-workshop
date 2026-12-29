@@ -35,6 +35,7 @@ checksum = "${digest}"
   expect(() => checkRegistry(lock + lock, files)).toThrow(/Bad dependency/);
   expect(() => checkRegistry(lock.replace('1.2.3', '1.2.4'), files)).toThrow(/Missing/);
   expect(() => checkRegistry(lock, new Map([[path, 'changed']]))).toThrow(/changed/);
+  expect(() => checkRegistry(lock.replace('registry+', 'git+'), files)).toThrow(/Unexpected dependency source/);
   expect(() => checkRegistry('', files)).toThrow(/Missing registry/);
 });
 
@@ -81,6 +82,8 @@ test('source ZIP matches Git file bytes and rejects missing, substituted or ambi
     expect((await read(name)).files.get(name)).toBe(digest);
     await expect(read('LICENSE')).rejects.toThrow(/Missing tracked/);
     await expect(read(name, name.toLowerCase())).rejects.toThrow(/Invalid source path/);
+    for (const extra of ['workshopsource/extra', 'Archives/unlisted', 'SHARP/unlisted'])
+      await expect(read(name, extra)).rejects.toThrow(/Invalid source path/);
     await expect(read(name, 'WorkshopSource/extra')).rejects.toThrow(/differs from signed/);
     tracked.set(name, '0'.repeat(40));
     await expect(read(name)).rejects.toThrow(/differs from signed/);
