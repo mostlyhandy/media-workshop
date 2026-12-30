@@ -1,8 +1,8 @@
 # Media Workshop changes
 
-## Unreleased
+## [0.0.1 Alpha](https://github.com/mostlyhandy/media-workshop/releases/tag/v0.0.1-alpha) · December 29, 2026
 
-### 0.0.1 Alpha
+The first public Standard download is signed and notarized for Apple Silicon Macs running macOS 27 or later. Installation on a clean Mac and physical DVD tests remain outstanding.
 
 On Mac, use **Check for Updates…** in the application menu to find published builds. Downloads and installation are manual. Alpha builds can see newer alphas, betas and stable releases.
 

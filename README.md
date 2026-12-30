@@ -2,9 +2,15 @@
 
 Turn a folder of home movies into a DVD with chapter menus, a single MP4, or an offline collection you can open in a browser. Media Workshop runs on your computer and keeps your edits separate from the original files.
 
+**[Download for Mac · 0.0.1 Alpha](https://github.com/mostlyhandy/media-workshop/releases/download/v0.0.1-alpha/Media-Workshop-0.0.1-alpha-arm64.dmg)** · Apple Silicon · macOS 27 or later · 166 MiB
+
+[Release notes](https://github.com/mostlyhandy/media-workshop/releases/tag/v0.0.1-alpha) · [ZIP](https://github.com/mostlyhandy/media-workshop/releases/download/v0.0.1-alpha/Media-Workshop-0.0.1-alpha-arm64.zip) · [Checksums](https://github.com/mostlyhandy/media-workshop/releases/download/v0.0.1-alpha/SHA256SUMS) · [Source and licenses](https://github.com/mostlyhandy/media-workshop/releases/download/v0.0.1-alpha/Media-Workshop-0.0.1-alpha-source.zip)
+
+We tested this alpha on development Macs. Installation and first launch on a clean Mac, physical DVD writing and standalone player playback remain untested. Save a DVD folder or ISO first.
+
 ![Media Workshop showing the Island days disc, three films, an estimated size and the option to save a DVD folder](docs/images/burn.webp)
 
-**[Mac releases](https://github.com/mostlyhandy/media-workshop/releases)** · [Build from source](#run-from-source) · [User guide](docs/guides/USING_MEDIA_WORKSHOP.md) · [Contributing](https://github.com/mostlyhandy/.github/blob/main/CONTRIBUTING.md) · [MIT](LICENSE)
+[Build from source](#run-from-source) · [User guide](docs/guides/USING_MEDIA_WORKSHOP.md) · [Contributing](https://github.com/mostlyhandy/.github/blob/main/CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## Make a first project
 

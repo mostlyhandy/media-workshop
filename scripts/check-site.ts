@@ -6,6 +6,9 @@ import { chromium } from 'playwright';
 
 const local = process.argv.includes('--local');
 const release = process.argv.includes('--release');
+assert.ok(!(local && release), 'Choose one download destination');
+// Keep public downloads pinned when package.json moves to an unpublished build.
+const target = local || release ? version : '0.0.1-alpha';
 const folder = local ? 'dist/preview' : release ? 'dist/release-site' : 'dist/site';
 const browser = await chromium.launch();
 try {
@@ -15,21 +18,16 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL(resolve(folder, 'index.html')).href);
     await page.screenshot({ path: resolve(folder + '-' + width + '.png'), fullPage: true });
-    if (local || release) {
-      const releases = 'https://github.com/mostlyhandy/media-workshop/releases';
-      const base = local ? 'downloads/' : releases + '/download/v' + version + '/';
-      const name = base + 'Media-Workshop-' + version;
-      const links = [name + '-arm64.dmg', name + '-arm64.zip', base + 'SHA256SUMS', name + '-source.zip'];
-      if (release) links.push(releases + '/tag/v' + version);
-      assert.deepEqual(await page.locator('#install a').evaluateAll(links => links.map(link => link.getAttribute('href'))), links);
-      const text = await page.locator('#install').innerText();
-      assert.equal(text.includes('Private preview'), local);
-      assert.ok(text.includes(version));
-    } else {
-      assert.equal(await page.locator('[download], a[href*="downloads/"]').count(), 0);
-      assert.equal(await page.locator('#install a').getAttribute('href'),
-        'https://github.com/mostlyhandy/media-workshop#run-from-source');
-    }
+    const releases = 'https://github.com/mostlyhandy/media-workshop/releases';
+    const base = local ? 'downloads/' : releases + '/download/v' + target + '/';
+    const name = base + 'Media-Workshop-' + target;
+    const links = [name + '-arm64.dmg', name + '-arm64.zip', base + 'SHA256SUMS', name + '-source.zip'];
+    if (!local) links.push(releases + '/tag/v' + target);
+    assert.deepEqual(await page.locator('#install a').evaluateAll(links => links.map(link => link.getAttribute('href'))), links);
+    assert.equal(await page.getByRole('link', { name: /Download for Mac/ }).getAttribute('href'), links[0]);
+    const text = await page.locator('#install').innerText();
+    assert.equal(text.includes('Private preview'), local);
+    assert.ok(text.includes(target));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.ok(await page.evaluate(() => [...document.images].every(i => i.naturalWidth > 0)));
     const panel = page.locator('.screen');

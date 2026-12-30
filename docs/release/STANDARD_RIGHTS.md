@@ -1,6 +1,6 @@
 # Standard Mac distribution review
 
-Reviewed December 29, 2026 for the free Apple Silicon application, downloadable directly from Mostly Handy. This is an engineering record. The repository is public. The proposed download is a worldwide GitHub prerelease. Verify the final files and record the release decision before distribution. No fee has been established for this app.
+Reviewed December 29, 2026 for the free Apple Silicon application, downloadable directly from Mostly Handy. This is an engineering record. The repository is public. [Standard 0.0.1 Alpha](https://github.com/mostlyhandy/media-workshop/releases/tag/v0.0.1-alpha) is a worldwide GitHub prerelease. Verify the final files and record the release decision before distribution. No fee has been established for this app.
 
 ## What ships
 
@@ -30,7 +30,7 @@ No fee specific to this package was identified. No general exemption was establi
 
 ## Decision for Standard
 
-Keep the full feature set and the restricted FFmpeg build. Use Apple’s installed implementations for H.264, HEVC and AAC. Keep the DVD programs separate and deliver their sources with the app. Prepare a free worldwide GitHub prerelease. A public download has no geographic restriction. Record the remaining uncertainty for this distribution scope alongside the exact build hashes.
+Keep the full feature set and the restricted FFmpeg build. Use Apple’s installed implementations for H.264, HEVC and AAC. Keep the DVD programs separate and deliver their sources with the app. A public download has no geographic restriction. Record the remaining uncertainty for this distribution scope alongside the exact build hashes.
 
 | Comparable project | What we can learn |
 | --- | --- |
@@ -50,7 +50,7 @@ These examples support the engineering choice. They reveal neither the projects�
 
 ## Release routes
 
-- **Public source.** Keep the source, build recipes and documentation available. The default Mostly Handy page offers a source build. Building locally leaves the choice of additional media tools with the user.
+- **Public source.** Keep the source, build recipes and documentation available. The download page links to the corresponding source. Building locally leaves the choice of additional media tools with the user.
 - **Standard.** Keep the Apple-backed paths and DVD features. The [developer agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) and the operating system terms above do not give this review an explicit determination covering this application's API use. Document the downstream scope for each of AVC, HEVC and AAC before deciding on distribution. Neither a charge nor an exemption is established here.
 - **External.** This package omits the command-line FFmpeg, FFprobe, DVDAuthor and subtitle programs. It keeps Electron playback, sharp, the platform helper and original DVD navigation, subpicture and image writers. Review those components and their use of system services. A user's local FFmpeg may include software codecs or network protocols that Standard omits. Never market this edition as codec-free or bundle a separate installer for the missing tools without a new review.
 

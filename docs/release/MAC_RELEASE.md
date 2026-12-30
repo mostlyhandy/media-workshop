@@ -1,6 +1,8 @@
 # Media Workshop for Mac · 0.0.1 Alpha
 
-This is the qualification plan for the first Standard download. The source is available now. A preview in this tree does not mean a binary has been published.
+[Download 0.0.1 Alpha for Mac](https://github.com/mostlyhandy/media-workshop/releases/download/v0.0.1-alpha/Media-Workshop-0.0.1-alpha-arm64.dmg) or [read the release notes](https://github.com/mostlyhandy/media-workshop/releases/tag/v0.0.1-alpha). The DMG and ZIP are signed and notarized. Both require Apple Silicon and macOS 27 or later.
+
+This alpha shipped with a one-time exception for two checks. We tested installation on development Macs and verified PAL and NTSC images in software. Installation and first launch on a clean Mac, physical writing, verification, erasing, ejection and standalone player playback remain untested. Both checklist items still apply to future releases.
 
 ## What to try
 
@@ -22,8 +24,8 @@ Follow [release readiness](RELEASE_READINESS.md) and the [Mostly Handy maintaine
 - Verify corresponding source, patches, third-party notices and library replacement rights before signing off on distribution. Keep private signing infrastructure outside this repository and GitHub Actions disabled. Require accepted notarization tickets and test the signed, stapled files. Record hashes of the final files, separate from unsigned inputs.
 - Use a clean Mac without a development environment and the actual downloaded files. Verify the image, application signature and Gatekeeper, install from the DMG, open from Finder and repeat the same steps with the ZIP. Use a synthetic profile. Confirm the app works offline, test the update command on a live connection, then disconnect and check that a failed request is distinguishable from no updates. Repeat the project, export, cancel, reopen and subtitle tests. Confirm the application quits without leaving helper processes.
 - With a separate writer and disposable media, test write, verification and eject. Only erase a known expendable rewritable disc. Check Play All, chapters, subtitles, motion menus, aspect ratio and return to menu on a standalone player. Record media type, region, player and writer models, and failures.
-- Build the product page with `bun run build:site` and check it with `bun run smoke:site` using Playwright Chromium. This offline page points to source. The separate `bun run build:site --local` rehearsal writes to dist/preview and expects the files below in its downloads folder. Keep it private.
-- Run `bun run smoke:site:release` to preview the GitHub links in dist/release-site. Check the DMG, ZIP, checksums, source and release notes. Keep the public page on source until anonymous downloads pass.
+- Build the product page with `bun run build:site` and check it with `bun run smoke:site` using Playwright Chromium. The default page links to the last verified release. The separate `bun run build:site --local` rehearsal writes to dist/preview and expects the files below in its downloads folder. Keep it private.
+- Run `bun run smoke:site:release` to preview the GitHub links in dist/release-site. Check the DMG, ZIP, checksums, source and release notes. After anonymous downloads pass, update the pinned links in site/index.html, the published version in scripts/check-site.ts, the README and the changelog.
 - After launch approval, create a prerelease titled **Media Workshop 0.0.1 Alpha**. Attach the four verified files below. Keep the installer, corresponding source and notices equally accessible worldwide. Never attach internal receipts, test data or credentials. Download the files without authentication, check the tag and repeat verification before promoting links. If a release fails, stop promotion, keep recovery evidence and fix forward.
 
 ## Verify the Standard downloads
