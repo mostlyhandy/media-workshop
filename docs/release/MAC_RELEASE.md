@@ -35,7 +35,7 @@ bun run verify:mac:downloads "$DOWNLOADS" "$SIGNING_RECEIPT" "$REVIEWED_SOURCE_S
   "$DMG_COPY/Media Workshop.app" "$ZIP_COPY/Media Workshop.app"
 ```
 
-The verifier checks both acceptance records, the exact file set and hashes. It streams the source ZIP, checks its internal inventory and compares the tracked file bytes against Git. It checks the unsigned input reference, media manifest, helper recipes, package inventory, dependency archives, both librsvg resolutions, producer coverage and reviewed supplemental notices. Keep the signed app’s original notices alongside the corrections in the source download.
+The verifier checks both acceptance records, the exact file set and hashes. It streams the source ZIP, checks its internal inventory and compares the tracked file bytes against Git. It checks the unsigned input reference, media manifest, helper recipes, package inventory, dependency archives, both librsvg resolutions, producer coverage and reviewed notices. Preserve the notices in both installers and include the same files in the corresponding source.
 
 These checks do not validate Apple signatures, rebuild the software or decide whether the source is legally sufficient. Separately verify Gatekeeper and stapling, clone from the embedded Git bundle, compare the resulting tree and repeat the [rebuild and replacement checks](REDISTRIBUTION.md). Review changed dependencies before updating the verifier.
 

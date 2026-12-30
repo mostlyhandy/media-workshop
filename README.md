@@ -4,7 +4,7 @@ Turn a folder of home movies into a DVD with chapter menus, a single MP4, or an 
 
 ![Media Workshop showing the Island days disc, three films, an estimated size and the option to save a DVD folder](docs/images/burn.webp)
 
-**Early development · Build from source** · [User guide](docs/guides/USING_MEDIA_WORKSHOP.md) · [Contributing](https://github.com/mostlyhandy/.github/blob/main/CONTRIBUTING.md) · [MIT](LICENSE)
+**[Mac releases](https://github.com/mostlyhandy/media-workshop/releases)** · [Build from source](#run-from-source) · [User guide](docs/guides/USING_MEDIA_WORKSHOP.md) · [Contributing](https://github.com/mostlyhandy/.github/blob/main/CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## Make a first project
 
@@ -19,7 +19,7 @@ You can also open just one tool. **Media Inspector** shows tracks and codecs. **
 
 ## Run from source
 
-This preview is source only. To try the desktop app, use Git, [Bun](https://bun.sh/) 1.5.0 and Node.js 22.12 or newer. Development mode looks for FFmpeg and FFprobe on your PATH. From the repository root, run
+To run the development version, use Git, [Bun](https://bun.sh/) 1.5.0 and Node.js 22.12 or newer. Development mode looks for FFmpeg and FFprobe on your PATH. From the repository root, run
 
 ```sh
 bun install --frozen-lockfile
