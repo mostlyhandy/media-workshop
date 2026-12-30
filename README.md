@@ -58,7 +58,7 @@ We test the desktop app on macOS. Physical disc and player compatibility depend 
 
 ## Updates and feedback
 
-On a Mac, choose **Media Workshop → Check for Updates…** to check GitHub for published Mac builds. The check is manual. It sends no project information and never interrupts a job to install an update. See the [Mac beta guide](docs/release/MAC_BETA.md) for compatibility and installation details.
+On a Mac, choose **Media Workshop → Check for Updates…** to check GitHub for published Mac builds. The check is manual. It sends no project information and never interrupts a job to install an update. See the [Mac release guide](docs/release/MAC_RELEASE.md) for compatibility and installation details.
 
 Other Mostly Handy projects include [Dictate](https://github.com/mostlyhandy/Dictate) for speech on Mac and [Pack Mate](https://pack-mate.mostlyhandy.workers.dev/) for offline packing lists.
 

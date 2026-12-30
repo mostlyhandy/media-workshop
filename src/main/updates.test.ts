@@ -9,6 +9,22 @@ function release(version: string) {
   };
 }
 
+it('offers later alphas in numeric order and allows graduation to beta or stable', () => {
+  const current = '0.0.1-alpha';
+  const later = release('0.0.10-alpha');
+  later.assets[0]!.name = 'Media-Workshop-0.0.10-alpha-arm64.dmg';
+  expect(selectUpdate(current, [release(current)]).status).toBe('current');
+  expect(selectUpdate(current, [later, release('0.0.2-alpha')])).toEqual({
+    status: 'available', version: '0.0.10-alpha', url: releasesPage + '/tag/v0.0.10-alpha',
+  });
+  expect(selectUpdate(current, [release('0.0.1-beta.1')])).toMatchObject({ version: '0.0.1-beta.1' });
+  expect(selectUpdate(current, [release('0.0.1'), release('0.0.1-beta.9')])).toMatchObject({ version: '0.0.1' });
+  expect(selectUpdate('0.0.1-beta.1', [later]).status).toBe('empty');
+  expect(selectUpdate('0.0.1', [later]).status).toBe('empty');
+  expect(selectUpdate(current, [release('0.0.02-alpha'), release('0.0.2-alpha.1'),
+    { ...later, prerelease: false }, { ...later, draft: true }]).status).toBe('empty');
+});
+
 it('compares numeric versions and only opens the canonical tag page', () => {
   const updates = ['0.1.0-beta.2', '0.1.0-beta.10', '0.1.0-beta.3'].map(release);
   expect(selectUpdate('0.1.0-beta.1', updates)).toEqual({

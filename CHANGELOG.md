@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-### 0.1.0 beta 1 candidate
+### 0.0.1 Alpha
 
-The source preview has no installer. On Mac, use **Check for Updates…** in the application menu to find published builds. Downloads and installation are manual.
+On Mac, use **Check for Updates…** in the application menu to find published builds. Downloads and installation are manual. Alpha builds can see newer alphas, betas and stable releases.
 
 - Start a project from local videos, choose a cover frame and make one movie or several films.
 - Arrange and trim clips, add chapters and subtitles, design motion menus and check DVD navigation before writing a folder or image.

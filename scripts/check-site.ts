@@ -5,7 +5,8 @@ import { version } from '../package.json';
 import { chromium } from 'playwright';
 
 const local = process.argv.includes('--local');
-const folder = local ? 'dist/preview' : 'dist/site';
+const release = process.argv.includes('--release');
+const folder = local ? 'dist/preview' : release ? 'dist/release-site' : 'dist/site';
 const browser = await chromium.launch();
 try {
   for (const [width, height] of [[360, 780], [768, 940], [1024, 768], [1440, 900]] as const) {
@@ -14,11 +15,16 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL(resolve(folder, 'index.html')).href);
     await page.screenshot({ path: resolve(folder + '-' + width + '.png'), fullPage: true });
-    if (local) {
-      const name = 'downloads/Media-Workshop-' + version;
-      assert.deepEqual(await page.locator('#install a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
-        [name + '-arm64.dmg', name + '-arm64.zip', 'downloads/SHA256SUMS', name + '-source.zip']);
-      assert.match(await page.locator('#install').innerText(), /Private preview/);
+    if (local || release) {
+      const releases = 'https://github.com/mostlyhandy/media-workshop/releases';
+      const base = local ? 'downloads/' : releases + '/download/v' + version + '/';
+      const name = base + 'Media-Workshop-' + version;
+      const links = [name + '-arm64.dmg', name + '-arm64.zip', base + 'SHA256SUMS', name + '-source.zip'];
+      if (release) links.push(releases + '/tag/v' + version);
+      assert.deepEqual(await page.locator('#install a').evaluateAll(links => links.map(link => link.getAttribute('href'))), links);
+      const text = await page.locator('#install').innerText();
+      assert.equal(text.includes('Private preview'), local);
+      assert.ok(text.includes(version));
     } else {
       assert.equal(await page.locator('[download], a[href*="downloads/"]').count(), 0);
       assert.equal(await page.locator('#install a').getAttribute('href'),
