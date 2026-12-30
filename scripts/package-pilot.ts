@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { ZipFile } from 'yazl';
+import { parseRelease } from '../src/main/updates';
 import { version } from '../package.json';
 import { readSource } from './verify-source';
 
@@ -17,7 +18,8 @@ const names = [base + '-arm64.dmg', base + '-arm64.zip', base + '-source.zip'];
 // No signing receipt, parent directory scan, network operation or release action.
 export async function packagePilot(folder: string, destination: string, downloads: ReadonlyMap<string, string>,
   source: ReadonlyMap<string, string>) {
-  assert.match(version, /^\d+\.\d+\.\d+-beta\.\d+$/);
+  const release = parseRelease(version);
+  assert.ok(release && release.channel !== 'stable');
   assert.deepEqual([...downloads.keys()].sort(), [...names].sort());
   const rows = names.map(name => {
     const sha = downloads.get(name)!;

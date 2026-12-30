@@ -1,10 +1,10 @@
 # Standard Mac distribution review
 
-Reviewed December 29, 2026 for the free Apple Silicon application, downloadable directly from Mostly Handy. This is an engineering record. The repository is public. Binary distribution remains on hold. No fee has been established for this app.
+Reviewed December 29, 2026 for the free Apple Silicon application, downloadable directly from Mostly Handy. This is an engineering record. The repository is public. The proposed download is a worldwide GitHub prerelease. Verify the final files and record the release decision before distribution. No fee has been established for this app.
 
 ## What ships
 
-The 0.1.0 beta 1 Standard package includes separate GPL media programs, an Electron playback library, an image library and our adapters for macOS services. It does not include Extended, the development fixture tools, x264 or the optional Python environment. Keep the scope tied to the actual build. Choosing a different output or hiding a button leaves the shipped code in place.
+The Standard 0.0.1 Alpha candidate includes separate GPL media programs, an Electron playback library, an image library and our adapters for macOS services. It does not include Extended, the development fixture tools, x264 or the optional Python environment. Keep the scope tied to the actual build. Choosing a different output or hiding a button leaves the shipped code in place.
 
 | Path | Evidence from the build | Distribution question |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ No fee specific to this package was identified. No general exemption was establi
 
 ## Decision for Standard
 
-Keep the full feature set and the restricted FFmpeg build. Use Apple’s installed implementations for H.264, HEVC and AAC. Keep the DVD programs separate and deliver their sources with the app. The initial channel we are preparing is a free, in-person US pilot. No worldwide binary release is planned for this candidate.
+Keep the full feature set and the restricted FFmpeg build. Use Apple’s installed implementations for H.264, HEVC and AAC. Keep the DVD programs separate and deliver their sources with the app. Prepare a free worldwide GitHub prerelease. A public download has no geographic restriction. Record the remaining uncertainty for this distribution scope alongside the exact build hashes.
 
 | Comparable project | What we can learn |
 | --- | --- |
@@ -40,15 +40,6 @@ Keep the full feature set and the restricted FFmpeg build. Use Apple’s install
 | [OpenAVC](https://github.com/open-avc/ffmpeg-macos) | Its Mac FFmpeg builds use VideoToolbox for H.264, omit x264, x265 and OpenH264 and offer matching source. Its LGPL configuration differs from Standard’s GPL helpers. |
 
 These examples support the engineering choice. They reveal neither the projects’ private agreements nor the rights of Mostly Handy. In particular, [HEVC Advance](https://accessadvance.com/faq/) says free downloads can require licensing and describes exceptions. Do not infer an exemption from free distribution, hardware acceleration or similar apps. Keep the review tied to this build and delivery scope. Revisit it for a changed codec inventory, territory, delivery model or new terms.
-
-## A limited US pilot
-
-A restricted channel could narrow our own initial delivery while the [MPEG-2 video](https://www.via-la.com/licensing-programs/mpeg-2/) and [systems](https://www.via-la.com/licensing-programs/mpeg-2-systems/) programs list only Malaysia. Review where the product is made, hosted and supplied. An IP country identifies a connection, which can differ from the recipient’s location. This control cannot establish legal coverage, prevent forwarding or settle the other codecs and DVD format.
-
-1. Keep the origin private. A [public GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) exposes assets to repository readers even if the product page checks location. A prerelease flag does not restrict access. The app’s public update check would miss private pilot versions. Give pilot users manual replacement instructions through the approved channel.
-2. For online delivery, verify eligible recipients and check [request country at the edge](https://developers.cloudflare.com/workers/runtime-apis/request/) before serving any installer bytes, including ranges. Deny unknown countries, direct origin access, cache reuse and alternate hosts. Avoid public redirects. Check the file hashes from an allowed location and confirm denied requests receive no installer bytes.
-3. Supply the matching source and notices with equivalent access. Preserve access for existing recipients when installer distribution stops. Do not impose restrictions on recipients’ redistribution rights.
-4. With a strict zero-spend budget, prefer an approved direct handoff of all four [verified files](MAC_BETA.md) to an eligible tester. Each archive exceeds the [25 MiB static asset limit](https://developers.cloudflare.com/workers/platform/limits/). Private object storage such as R2 requires a [subscription](https://developers.cloudflare.com/r2/get-started/) and has [metered usage](https://developers.cloudflare.com/r2/pricing/) above the allowance. No pilot is open.
 
 ## What would close the review
 
@@ -61,7 +52,6 @@ A restricted channel could narrow our own initial delivery while the [MPEG-2 vid
 
 - **Public source.** Keep the source, build recipes and documentation available. The default Mostly Handy page offers a source build. Building locally leaves the choice of additional media tools with the user.
 - **Standard.** Keep the Apple-backed paths and DVD features. The [developer agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) and the operating system terms above do not give this review an explicit determination covering this application's API use. Document the downstream scope for each of AVC, HEVC and AAC before deciding on distribution. Neither a charge nor an exemption is established here.
-- **US pilot.** Follow the [limited pilot plan](#a-limited-us-pilot) after review of all applicable paths.
 - **External.** This package omits the command-line FFmpeg, FFprobe, DVDAuthor and subtitle programs. It keeps Electron playback, sharp, the platform helper and original DVD navigation, subpicture and image writers. Review those components and their use of system services. A user's local FFmpeg may include software codecs or network protocols that Standard omits. Never market this edition as codec-free or bundle a separate installer for the missing tools without a new review.
 
-Record the approved edition, territories, channel and exact artifact hashes before launch. The [download checks](MAC_BETA.md) establish file identity. They cannot establish legal clearance.
+Record the approved edition, territories, channel and exact artifact hashes before launch. The [download checks](MAC_RELEASE.md) establish file identity. They cannot establish legal clearance.

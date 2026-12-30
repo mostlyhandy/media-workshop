@@ -7,6 +7,6 @@
 - [Portable project packages](guides/PROJECT_PACKAGES.md)
 - [DVD authoring pipeline](architecture/DVD_AUTHORING_PIPELINE.md)
 - [DVD menu design](features/MENU_DESIGN_BEST_PRACTICES.md)
-- [Mac beta and installation checks](release/MAC_BETA.md)
+- [Mac release and installation checks](release/MAC_RELEASE.md)
 - [Release readiness](release/RELEASE_READINESS.md)
 - [Redistribution and local rebuilds](release/REDISTRIBUTION.md)
